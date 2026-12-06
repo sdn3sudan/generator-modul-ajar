@@ -1,1625 +1,203 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generator Modul Ajar SD (Pembelajaran Mendalam)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-    body { font-family: 'Inter', sans-serif; }
-
-    /* Gaya Kertas Pratinjau & Cetak F4 / A4 / Letter */
-    .paper-sheet {
-      font-family: 'Times New Roman', Times, serif;
-      font-size: 12pt;
-      line-height: 1.3;
-      color: #000;
-      background: #fff;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-      margin: 0 auto 24px auto;
-      box-sizing: border-box;
-      padding: 2.54cm;
-    }
-    .paper-F4 { width: 21.59cm; min-height: 35.56cm; }
-    .paper-A4 { width: 21cm; min-height: 29.7cm; }
-    .paper-Letter { width: 21.59cm; min-height: 27.94cm; }
-
-    .doc-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 8px;
-      margin-bottom: 12px;
-      font-size: 11pt;
-    }
-    .doc-table th, .doc-table td {
-      border: 1px solid #000;
-      padding: 6px 8px;
-      vertical-align: top;
-      text-align: left;
-    }
-    .doc-table th {
-      background-color: #D9D9D9 !important;
-      font-weight: bold;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-    .doc-label-col {
-      width: 22.5%;
-      font-weight: bold;
-      background-color: #F2F2F2 !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-    .doc-content-col {
-      width: 77.5%;
-    }
-    .doc-ul {
-      margin: 2px 0 6px 18px;
-      padding: 0;
-      list-style-type: disc;
-    }
-    .doc-ol {
-      margin: 2px 0 6px 20px;
-      padding: 0;
-      list-style-type: decimal;
-    }
-    .page-break-before {
-      border-top: 2px dashed #cbd5e1;
-      margin-top: 28px;
-      padding-top: 24px;
-    }
-
-    @media print {
-      body { background: #fff !important; }
-      .no-print { display: none !important; }
-      #preview-wrapper { padding: 0 !important; background: #fff !important; width: 100% !important; }
-      .paper-sheet {
-        box-shadow: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        width: 100% !important;
-        min-height: auto !important;
-      }
-      .page-break-before {
-        border-top: none !important;
-        margin-top: 0 !important;
-        padding-top: 0 !important;
-        page-break-before: always;
-        break-before: page;
-      }
-      tr { page-break-inside: avoid; break-inside: avoid; }
-      thead { display: table-header-group; }
-      @page {
-        size: 8.5in 14in;
-        margin: 2.54cm;
-      }
-    }
-  </style>
-</head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
-
-  <!-- HEADER NAVIGASI -->
-  <header class="bg-indigo-900 text-white shadow-md no-print sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="bg-amber-400 text-indigo-950 font-bold px-2.5 py-1 rounded text-sm">SD/MI</div>
-        <div>
-          <h1 class="font-bold text-base sm:text-lg leading-tight">Generator Modul Ajar SD</h1>
-          <p class="text-xs text-indigo-200">Kurikulum Merdeka &bull; Pendekatan Pembelajaran Mendalam</p>
-        </div>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="saveProfile()" class="bg-indigo-700 hover:bg-indigo-600 text-xs sm:text-sm px-3 py-1.5 rounded font-medium transition">
-          Simpan Profil
-        </button>
-        <button onclick="duplicateModule()" class="bg-indigo-700 hover:bg-indigo-600 text-xs sm:text-sm px-3 py-1.5 rounded font-medium transition">
-          Duplikat Modul
-        </button>
-        <button onclick="exportWord()" class="bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm px-3 py-1.5 rounded font-semibold shadow transition">
-          Unduh Word (.doc)
-        </button>
-        <button onclick="window.print()" class="bg-rose-600 hover:bg-rose-500 text-xs sm:text-sm px-3 py-1.5 rounded font-semibold shadow transition">
-          Cetak / PDF
-        </button>
-      </div>
-    </div>
-
-    <!-- STEPPER INDIKATOR -->
-    <div class="bg-indigo-950/60 border-t border-indigo-800 px-4 py-2 overflow-x-auto">
-      <div class="max-w-7xl mx-auto flex items-center justify-between min-w-[640px] gap-2 text-xs">
-        <button onclick="goStep(1)" id="step-btn-1" class="step-tab flex-1 py-1.5 px-2 rounded font-semibold bg-amber-400 text-indigo-950 text-center">1. Data Dasar</button>
-        <button onclick="goStep(2)" id="step-btn-2" class="step-tab flex-1 py-1.5 px-2 rounded font-medium text-indigo-200 hover:bg-indigo-800 text-center">2. Kelas, Mapel &amp; CP</button>
-        <button onclick="goStep(3)" id="step-btn-3" class="step-tab flex-1 py-1.5 px-2 rounded font-medium text-indigo-200 hover:bg-indigo-800 text-center">3. Tujuan (TP)</button>
-        <button onclick="goStep(4)" id="step-btn-4" class="step-tab flex-1 py-1.5 px-2 rounded font-medium text-indigo-200 hover:bg-indigo-800 text-center">4. Identifikasi &amp; DPL</button>
-        <button onclick="goStep(5)" id="step-btn-5" class="step-tab flex-1 py-1.5 px-2 rounded font-medium text-indigo-200 hover:bg-indigo-800 text-center">5. Desain, Langkah &amp; Asesmen</button>
-        <button onclick="goStep(6)" id="step-btn-6" class="step-tab flex-1 py-1.5 px-2 rounded font-medium text-indigo-200 hover:bg-indigo-800 text-center">6. Pratinjau &amp; Unduh</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- TOAST NOTIFIKASI -->
-  <div id="toast" class="fixed bottom-4 right-4 bg-slate-900 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 no-print"></div>
-
-  <!-- KONTEN UTAMA: SPLIT EDITOR & LIVE PREVIEW -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-    <!-- PANEL KIRI: FORMULIR EDITOR -->
-    <section id="editor-panel" class="lg:col-span-5 bg-white rounded-xl shadow border border-slate-200 p-4 sm:p-5 h-fit no-print">
-      <div class="flex items-center justify-between border-b pb-3 mb-4">
-        <span id="step-title" class="font-bold text-indigo-900 text-base">Langkah 1: Profil Sekolah &amp; Guru</span>
-        <span class="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Tersimpan otomatis</span>
-      </div>
-
-      <!-- LANGKAH 1: DATA DASAR -->
-      <div id="step-1" class="step-content space-y-3 text-sm">
-        <div>
-          <label class="block font-medium text-slate-700 mb-1">Judul Dokumen</label>
-          <select id="judulDokumen" onchange="updateState()" class="w-full border rounded-lg px-3 py-2">
-            <option value="RENCANA PELAKSANAAN PEMBELAJARAN">RENCANA PELAKSANAAN PEMBELAJARAN</option>
-            <option value="MODUL AJAR">MODUL AJAR</option>
-            <option value="PERENCANAAN PEMBELAJARAN MENDALAM">PERENCANAAN PEMBELAJARAN MENDALAM</option>
-          </select>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Nama Sekolah</label>
-            <input type="text" id="namaSekolah" oninput="updateState()" class="w-full border rounded-lg px-3 py-2" />
-          </div>
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">NPSN (Opsional)</label>
-            <input type="text" id="npsn" oninput="updateState()" placeholder="Contoh: 30303xxx" class="w-full border rounded-lg px-3 py-2" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Desa/Kelurahan</label>
-            <input type="text" id="desa" oninput="updateState()" class="w-full border rounded-lg px-3 py-2" />
-          </div>
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Kecamatan</label>
-            <input type="text" id="kecamatan" oninput="updateState()" class="w-full border rounded-lg px-3 py-2" />
-          </div>
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Kabupaten/Kota</label>
-            <input type="text" id="kabupaten" oninput="updateState()" placeholder="Opsional" class="w-full border rounded-lg px-3 py-2" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Nama Guru / Penyusun</label>
-            <input type="text" id="namaGuru" oninput="updateState()" class="w-full border rounded-lg px-3 py-2" />
-          </div>
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Jabatan &amp; Rombel</label>
-            <input type="text" id="jabatanGuru" oninput="updateState()" class="w-full border rounded-lg px-3 py-2" />
-          </div>
-        </div>
-        <div class="grid grid-cols-3 gap-3">
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Jenis Nomor</label>
-            <select id="labelNip" onchange="updateState()" class="w-full border rounded-lg px-3 py-2">
-              <option value="NIPPPK.">NIPPPK</option>
-              <option value="NIP.">NIP</option>
-              <option value="NUPTK.">NUPTK</option>
-            </select>
-          </div>
-          <div class="col-span-2">
-            <label class="block font-medium text-slate-700 mb-1">Nomor Identitas Guru</label>
-            <input type="text" id="nipGuru" oninput="updateState()" class="w-full border rounded-lg px-3 py-2" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Nama Kepala Sekolah</label>
-            <input type="text" id="namaKepsek" oninput="updateState()" class="w-full border rounded-lg px-3 py-2" />
-          </div>
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">NIP Kepala Sekolah</label>
-            <input type="text" id="nipKepsek" oninput="updateState()" class="w-full border rounded-lg px-3 py-2" />
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Tempat TTD</label>
-            <input type="text" id="tempatTtd" oninput="updateState()" class="w-full border rounded-lg px-3 py-2" />
-          </div>
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Tanggal Modul</label>
-            <input type="date" id="tanggalModul" onchange="handleDateChange()" class="w-full border rounded-lg px-3 py-2" />
-          </div>
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Ukuran Kertas</label>
-            <select id="ukuranKertas" onchange="updateState()" class="w-full border rounded-lg px-3 py-2">
-              <option value="F4">F4 / Folio (8,5 x 14 in)</option>
-              <option value="A4">A4 (210 x 297 mm)</option>
-              <option value="Letter">Letter (8,5 x 11 in)</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Tahun Ajaran</label>
-            <input type="text" id="tahunAjaran" oninput="updateState()" class="w-full border rounded-lg px-3 py-2" />
-          </div>
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Semester</label>
-            <select id="semester" onchange="updateState()" class="w-full border rounded-lg px-3 py-2">
-              <option value="Ganjil">Ganjil</option>
-              <option value="Genap">Genap</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- LANGKAH 2: KELAS, MAPEL, MATERI & CP -->
-      <div id="step-2" class="step-content hidden space-y-3 text-sm">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Kelas &amp; Fase</label>
-            <select id="kelasSelect" onchange="handleKelasChange()" class="w-full border rounded-lg px-3 py-2">
-              <option value="1">Kelas I (Fase A)</option>
-              <option value="2">Kelas II (Fase A)</option>
-              <option value="3">Kelas III (Fase B)</option>
-              <option value="4">Kelas IV (Fase B)</option>
-              <option value="5">Kelas V (Fase C)</option>
-              <option value="6" selected>Kelas VI (Fase C)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block font-medium text-slate-700 mb-1">Mata Pelajaran</label>
-            <select id="mapelSelect" onchange="handleMapelChange()" class="w-full border rounded-lg px-3 py-2"></select>
-          </div>
-        </div>
-
-        <!-- MENU MATERI OTOMATIS KEMENDIKDASMEN -->
-        <div class="space-y-1.5 bg-indigo-50/70 p-3 rounded-lg border border-indigo-200">
-          <div class="flex items-center justify-between">
-            <label class="block font-semibold text-indigo-950">Materi Pembelajaran (Otomatis Kemendikdasmen)</label>
-            <span class="text-[10px] bg-indigo-700 text-white px-2 py-0.5 rounded font-medium">CP BSKAP 032/2024</span>
-          </div>
-          <select id="materiSelect" onchange="handleMateriSelectChange()" class="w-full border border-indigo-300 rounded-lg px-3 py-2 bg-white text-xs font-semibold text-slate-800 shadow-sm"></select>
-          <input type="hidden" id="materi" />
-          <p class="text-[11px] text-indigo-800">Materi otomatis terisi dan menyesuaikan Kelas/Fase serta Mata Pelajaran berdasarkan ruang lingkup CP resmi Kemendikdasmen.</p>
-        </div>
-
-        <div class="grid grid-cols-4 gap-2">
-          <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">Pertemuan</label>
-            <input type="number" min="1" id="jmlPertemuan" oninput="updateState()" class="w-full border rounded-lg px-2.5 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">JP / Pert.</label>
-            <input type="number" min="1" id="jpPerPertemuan" oninput="updateState()" class="w-full border rounded-lg px-2.5 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">Menit / JP</label>
-            <input type="number" min="15" id="menitPerJp" oninput="updateState()" class="w-full border rounded-lg px-2.5 py-2" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">Jml Murid</label>
-            <input type="number" min="1" id="jumlahMurid" oninput="updateState()" class="w-full border rounded-lg px-2.5 py-2" />
-          </div>
-        </div>
-        <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-2.5 text-xs text-indigo-900 flex justify-between items-center">
-          <span>Total Alokasi Waktu: <strong id="totalMenitLabel">70 menit</strong></span>
-          <span>Pembagian Kelompok Ideal: <strong id="kelompokLabel">5 kelompok (5-6 murid)</strong></span>
-        </div>
-
-        <div>
-          <label class="block font-medium text-slate-700 mb-1">Kondisi Sarana Sekolah</label>
-          <div id="kondisiContainer" class="grid grid-cols-2 gap-1.5 text-xs bg-slate-50 p-2.5 rounded-lg border"></div>
-        </div>
-
-        <div class="border-t pt-3">
-          <div class="flex items-center justify-between mb-1">
-            <label class="font-semibold text-slate-800">Capaian Pembelajaran (CP)</label>
-            <button onclick="resetCpFromDb()" class="text-xs text-indigo-700 hover:underline font-medium">Muat Ulang CP Resmi</button>
-          </div>
-          <div id="cpElemenList" class="space-y-2 mb-2"></div>
-          <textarea id="cpText" rows="4" oninput="updateState()" placeholder="Teks Capaian Pembelajaran..." class="w-full border rounded-lg px-3 py-2 text-xs leading-relaxed"></textarea>
-          <p class="text-[11px] text-slate-500 mt-1">
-            Sumber: <a href="https://kurikulum.kemendikdasmen.go.id" target="_blank" class="text-indigo-600 underline">kurikulum.kemendikdasmen.go.id</a>.
-            <span class="text-amber-700 font-medium">Periksa kesesuaian teks CP dengan dokumen resmi sebelum mencetak.</span>
-          </p>
-        </div>
-      </div>
-
-      <!-- LANGKAH 3: TUJUAN PEMBELAJARAN -->
-      <div id="step-3" class="step-content hidden space-y-3 text-sm">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="font-semibold text-slate-800">Tujuan Pembelajaran (Format ABCD)</h3>
-            <p class="text-xs text-slate-500">Urut dari memahami, mengaplikasi, hingga menyajikan/merefleksikan.</p>
-          </div>
-          <button onclick="generateTpAuto()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3 py-1.5 rounded-lg font-medium">
-            Buat Ulang TP
-          </button>
-        </div>
-        <div id="tpList" class="space-y-2"></div>
-        <button onclick="addTpItem()" class="w-full border-2 border-dashed border-slate-300 hover:border-indigo-400 text-slate-600 hover:text-indigo-700 py-2 rounded-lg text-xs font-semibold">
-          + Tambah Tujuan Pembelajaran
-        </button>
-      </div>
-
-      <!-- LANGKAH 4: IDENTIFIKASI & DIMENSI PROFIL LULUSAN -->
-      <div id="step-4" class="step-content hidden space-y-3 text-sm">
-        <div>
-          <label class="block font-medium text-slate-700 mb-1">Kesiapan Awal Murid</label>
-          <textarea id="kesiapanMurid" rows="2" oninput="updateState()" class="w-full border rounded-lg px-3 py-1.5 text-xs"></textarea>
-        </div>
-        <div>
-          <label class="block font-medium text-slate-700 mb-1">Minat &amp; Gaya Belajar (Visual, Auditori, Kinestetik)</label>
-          <textarea id="gayaBelajar" rows="2" oninput="updateState()" class="w-full border rounded-lg px-3 py-1.5 text-xs"></textarea>
-        </div>
-        <div>
-          <label class="block font-medium text-slate-700 mb-1">Kebutuhan Belajar &amp; Diferensiasi</label>
-          <textarea id="kebutuhanBelajar" rows="2" oninput="updateState()" class="w-full border rounded-lg px-3 py-1.5 text-xs"></textarea>
-        </div>
-        <div>
-          <label class="block font-medium text-slate-700 mb-1">Karakteristik Materi Pelajaran</label>
-          <textarea id="karakteristikMateri" rows="2" oninput="updateState()" class="w-full border rounded-lg px-3 py-1.5 text-xs"></textarea>
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-800 mb-1">8 Dimensi Profil Lulusan (Centang yang relevan)</label>
-          <div id="dplContainer" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
-        </div>
-      </div>
-
-      <!-- LANGKAH 5: DESAIN, LANGKAH & ASESMEN -->
-      <div id="step-5" class="step-content hidden space-y-4 text-sm max-h-[72vh] overflow-y-auto pr-1">
-        <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 flex items-center justify-between">
-          <div>
-            <p class="font-semibold text-amber-900 text-xs">Susun Otomatis Seluruh Bagian</p>
-            <p class="text-[11px] text-amber-800">Menyelaraskan desain, langkah, durasi &amp; rubrik dengan CP/TP.</p>
-          </div>
-          <button onclick="regenerateFullModule()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs px-3 py-1.5 rounded-lg font-semibold">
-            Susun Ulang Modul
-          </button>
-        </div>
-
-        <!-- Desain Pembelajaran -->
-        <div class="space-y-2 border-b pb-3">
-          <h4 class="font-bold text-indigo-900">B. Desain Pembelajaran</h4>
-          <div>
-            <label class="block text-xs font-medium text-slate-700">Model Pembelajaran</label>
-            <select id="modelPembelajaran" onchange="updateState()" class="w-full border rounded px-2.5 py-1.5 text-xs">
-              <option value="Station Rotation (Rotasi Stasiun) dan Kooperatif">Station Rotation (Rotasi Stasiun) dan Kooperatif</option>
-              <option value="Problem Based Learning (PBL)">Problem Based Learning (PBL)</option>
-              <option value="Project Based Learning (PjBL)">Project Based Learning (PjBL)</option>
-              <option value="Discovery / Inquiry Learning">Discovery / Inquiry Learning</option>
-              <option value="Pembelajaran Kontekstual (CTL)">Pembelajaran Kontekstual (CTL)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-700">Lintas Disiplin Ilmu</label>
-            <textarea id="lintasDisiplin" rows="2" oninput="updateState()" class="w-full border rounded px-2.5 py-1.5 text-xs"></textarea>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-700">Kemitraan Pembelajaran</label>
-            <textarea id="kemitraan" rows="2" oninput="updateState()" class="w-full border rounded px-2.5 py-1.5 text-xs"></textarea>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-700">Lingkungan Pembelajaran</label>
-            <textarea id="lingkungan" rows="2" oninput="updateState()" class="w-full border rounded px-2.5 py-1.5 text-xs"></textarea>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-700">Pemanfaatan Digital / Media Luring</label>
-            <textarea id="digital" rows="2" oninput="updateState()" class="w-full border rounded px-2.5 py-1.5 text-xs"></textarea>
-          </div>
-        </div>
-
-        <!-- Langkah Pembelajaran -->
-        <div class="space-y-2 border-b pb-3">
-          <div class="flex items-center justify-between">
-            <h4 class="font-bold text-indigo-900">C. Pengalaman Belajar (Langkah)</h4>
-            <span id="durasiValidationBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">70 / 70 menit</span>
-          </div>
-          <label class="flex items-center gap-2 text-xs text-slate-600">
-            <input type="checkbox" id="showPrinsipTag" checked onchange="renderPreview()" />
-            Tampilkan label prinsip (Berkesadaran / Bermakna / Menggembirakan) di pratinjau
-          </label>
-
-          <div class="grid grid-cols-4 gap-2 bg-slate-50 p-2 rounded border text-xs">
-            <div>
-              <label class="block text-[10px] font-semibold">Awal (mnt)</label>
-              <input type="number" id="durAwal" oninput="updateState()" class="w-full border rounded px-2 py-1" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold">Memahami</label>
-              <input type="number" id="durMemahami" oninput="updateState()" class="w-full border rounded px-2 py-1" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold">Mengaplikasi</label>
-              <input type="number" id="durMengaplikasi" oninput="updateState()" class="w-full border rounded px-2 py-1" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold">Merefleksi + Penutup</label>
-              <div class="flex gap-1">
-                <input type="number" id="durMerefleksi" oninput="updateState()" class="w-1/2 border rounded px-1 py-1" title="Merefleksi" />
-                <input type="number" id="durPenutup" oninput="updateState()" class="w-1/2 border rounded px-1 py-1" title="Penutup" />
-              </div>
-            </div>
-          </div>
-
-          <div id="langkahEditorContainer" class="space-y-3"></div>
-        </div>
-
-        <!-- Asesmen & Lampiran -->
-        <div class="space-y-2">
-          <h4 class="font-bold text-indigo-900">D. Asesmen &amp; Lampiran</h4>
-          <div>
-            <label class="block text-xs font-medium text-slate-700">Asesmen Awal</label>
-            <input type="text" id="asesmenAwal" oninput="updateState()" class="w-full border rounded px-2.5 py-1.5 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-700">Asesmen Formatif</label>
-            <input type="text" id="asesmenFormatif" oninput="updateState()" class="w-full border rounded px-2.5 py-1.5 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-700">Asesmen Sumatif</label>
-            <input type="text" id="asesmenSumatif" oninput="updateState()" class="w-full border rounded px-2.5 py-1.5 text-xs" />
-          </div>
-          <div class="pt-1 space-y-1 text-xs">
-            <label class="flex items-center gap-2"><input type="checkbox" id="incLampiran1" checked onchange="renderPreview()" /> Sertakan Lampiran 1 (Rubrik Asesmen Awal)</label>
-            <label class="flex items-center gap-2"><input type="checkbox" id="incLampiran2" checked onchange="renderPreview()" /> Sertakan Lampiran 2 (Rubrik &amp; Lembar Observasi Sikap)</label>
-            <label class="flex items-center gap-2"><input type="checkbox" id="incLampiran3" checked onchange="renderPreview()" /> Sertakan Lampiran 3 (Soal Evaluasi &amp; Pedoman Penskoran)</label>
-          </div>
-        </div>
-      </div>
-
-      <!-- LANGKAH 6: RINGKASAN UNDUH -->
-      <div id="step-6" class="step-content hidden space-y-3 text-sm">
-        <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-xs text-emerald-900 space-y-1">
-          <p class="font-bold text-sm">Dokumen Modul Ajar Siap Cetak</p>
-          <p>Tata letak telah disesuaikan dengan standar dokumen resmi: ukuran kertas pilihan (default F4 8,5 x 14 inci), huruf Times New Roman 12 pt, tabel dua kolom, blok tanda tangan kepala sekolah &amp; guru, serta lampiran rubrik lengkap.</p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-          <button onclick="exportWord()" class="bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 rounded-xl font-bold shadow text-center">
-            Unduh Word (.doc)
-          </button>
-          <button onclick="window.print()" class="bg-rose-600 hover:bg-rose-700 text-white py-3 px-4 rounded-xl font-bold shadow text-center">
-            Simpan / Cetak PDF
-          </button>
-        </div>
-      </div>
-
-      <!-- NAVIGASI BAWAH FORM -->
-      <div class="flex items-center justify-between border-t pt-3 mt-5">
-        <button id="prevBtn" onclick="prevStep()" class="px-4 py-2 rounded-lg border text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-40">
-          &larr; Kembali
-        </button>
-        <button id="nextBtn" onclick="nextStep()" class="px-5 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold">
-          Lanjut &rarr;
-        </button>
-      </div>
-    </section>
-
-    <!-- PANEL KANAN: PRATINJAU LEMBAR DOKUMEN -->
-    <section id="preview-wrapper" class="lg:col-span-7 bg-slate-200/80 rounded-xl p-3 sm:p-6 overflow-x-auto border border-slate-300">
-      <div class="flex items-center justify-between mb-3 no-print">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">Pratinjau Dokumen Siap Cetak</span>
-        <span id="paperBadge" class="text-xs bg-white px-2.5 py-1 rounded border font-medium text-slate-700">Kertas: F4 (8,5 x 14 in) &bull; Times New Roman 12 pt</span>
-      </div>
-      <div id="document-preview"></div>
-    </section>
-
-  </main>
-
-  <script>
-    // ========================
-    // 1. MASTER DATA KURIKULUM
-    // ========================
-
-    // Ruang Lingkup Materi Resmi berdasarkan CP Kemendikdasmen (BSKAP No. 032/H/KR/2024)
-    const MATERI_KEMENDIKDASMEN = {
-      "A_Pendidikan Agama dan Budi Pekerti": [
-        "Mengenal Rukun Iman dan Rukun Islam serta Kasih Sayang Tuhan",
-        "Huruf Hijaiyah, Surah-Surah Pendek, dan Kitab Suci",
-        "Akhlak Terpuji kepada Orang Tua, Guru, dan Sesama",
-        "Tata Cara Bersuci dan Ibadah Harian Sederhana"
-      ],
-      "A_Pendidikan Pancasila": [
-        "Simbol dan Sila-Sila Pancasila",
-        "Aturan di Lingkungan Keluarga dan Sekolah",
-        "Keberagaman Identitas Diri dan Teman",
-        "Mengenal Lingkungan Sekitar dan Gotong Royong"
-      ],
-      "A_Bahasa Indonesia": [
-        "Bunyi Huruf, Suku Kata, dan Membaca Permulaan",
-        "Teks Deskripsi Sederhana tentang Diri dan Keluarga",
-        "Cerita Bergambar dan Kosakata Baru",
-        "Ungkapan Santun (Terima Kasih, Maaf, Tolong)"
-      ],
-      "A_Matematika": [
-        "Bilangan Cacah sampai 100",
-        "Penjumlahan dan Pengurangan Bilangan Cacah",
-        "Pengukuran Panjang, Berat, dan Waktu",
-        "Bangun Datar dan Bangun Ruang Sederhana"
-      ],
-      "A_PJOK": [
-        "Pola Gerak Dasar Lokomotor, Non-Lokomotor, dan Manipulatif",
-        "Aktivitas Senam dan Gerak Berirama Sederhana",
-        "Pengenalan Aktivitas Air dan Keselamatan Diri",
-        "Kebersihan Diri dan Makanan Sehat"
-      ],
-      "A_Seni dan Budaya (Seni Rupa)": [
-        "Unsur Rupa (Garis, Bentuk, Warna) di Lingkungan Sekitar",
-        "Menggambar Ekspresif dan Mewarnai",
-        "Membentuk Karya Tiga Dimensi dari Bahan Alam/Lunak"
-      ],
-      "A_Seni dan Budaya (Seni Musik)": [
-        "Bunyi, Nada, dan Irama Lagu Anak",
-        "Bernyanyi Bersama dengan Tempo dan Dinamika Sederhana",
-        "Memainkan Alat Musik Ritmis Sederhana"
-      ],
-      "A_Bahasa Inggris (Opsional)": [
-        "Greetings and Introductions (Sapaan dan Perkenalan)",
-        "Numbers, Colors, and Classroom Objects",
-        "My Family and Animals Around Us"
-      ],
-      "A_Muatan Lokal / Bahasa Daerah": [
-        "Kosakata Bahasa Daerah dalam Percakapan Sehari-hari",
-        "Cerita Rakyat dan Permainan Tradisional Daerah",
-        "Tata Krama dan Unggah-Ungguh Budaya Lokal"
-      ],
-      "B_Pendidikan Agama dan Budi Pekerti": [
-        "Asmaul Husna / Sifat-Sifat Mulia Tuhan dan Keteladanan Nabi/Tokoh",
-        "Membaca dan Memahami Pesan Pokok Kitab Suci",
-        "Perilaku Amanah, Hormat, dan Toleransi Antarumat Beragama",
-        "Ketentuan Ibadah Wajib dan Sunnah"
-      ],
-      "B_Pendidikan Pancasila": [
-        "Makna Sila-Sila Pancasila dalam Kehidupan Sehari-hari",
-        "Hak dan Kewajiban sebagai Anggota Keluarga dan Warga Sekolah",
-        "Keberagaman Budaya dan Suku Bangsa di Indonesia",
-        "Kerja Sama dan Musyawarah di Lingkungan Sekitar"
-      ],
-      "B_Bahasa Indonesia": [
-        "Ide Pokok dan Ide Pendukung Teks Bacaan",
-        "Teks Narasi dan Kosakata Baku",
-        "Teks Prosedur dan Kalimat Efektif",
-        "Laporan Hasil Pengamatan Sederhana"
-      ],
-      "B_Matematika": [
-        "Bilangan Cacah sampai 10.000",
-        "Pecahan Sederhana dan Pecahan Senilai",
-        "Keliling dan Luas Bangun Datar",
-        "Penyajian Data dalam Piktogram dan Diagram Batang"
-      ],
-      "B_IPAS": [
-        "Panca Indra dan Siklus Hidup Makhluk Hidup",
-        "Wujud Zat dan Perubahannya",
-        "Gaya dan Gerak di Sekitar Kita",
-        "Bentuk Energi dan Perubahannya",
-        "Bentang Alam dan Kearifan Lokal Daerah",
-        "Kebutuhan dan Kegiatan Ekonomi Masyarakat"
-      ],
-      "B_PJOK": [
-        "Kombinasi Pola Gerak Dasar dalam Permainan Bola Kecil dan Bola Besar",
-        "Latihan Kebugaran Jasmani dan Kelenturan Tubuh",
-        "Gerak Berirama dan Ketangkasan Senam",
-        "Pencegahan Cedera dan Kebersihan Lingkungan"
-      ],
-      "B_Seni dan Budaya (Seni Rupa)": [
-        "Prinsip Keseimbangan dan Komposisi Warna",
-        "Menggambar Ilustrasi dan Dekoratif Nusantara",
-        "Membuat Karya Kriya dan Cetak Sederhana"
-      ],
-      "B_Seni dan Budaya (Seni Musik)": [
-        "Pola Irama, Melodi, dan Tangga Nada Dasar",
-        "Menyanyikan Lagu Wajib Nasional dan Lagu Daerah",
-        "Ansambel Musik Ritmis dan Melodis Sederhana"
-      ],
-      "B_Bahasa Inggris": [
-        "Telling Time and Daily Routines",
-        "Food, Drinks, and Likes/Dislikes",
-        "Rooms in the House and Prepositions of Place"
-      ],
-      "B_Muatan Lokal / Bahasa Daerah": [
-        "Aksara Daerah dan Teks Bacaan Sastra Lokal",
-        "Kearifan Lokal, Kesenian, dan Kuliner Tradisional Daerah"
-      ],
-      "C_IPAS": [
-        "Sistem Tata Surya dan Kaitannya dengan Rotasi serta Revolusi Bumi",
-        "Sistem Organ Tubuh Manusia dan Cara Menjaga Kesehatannya",
-        "Hubungan Antar Komponen Biotik dan Abiotik dalam Ekosistem",
-        "Siklus Air dan Upaya Menjaga Ketersediaan Air",
-        "Fenomena Gelombang Bunyi dan Cahaya dalam Kehidupan Sehari-hari",
-        "Penghematan Energi dan Sumber Energi Alternatif",
-        "Letak dan Kondisi Geografis Negara Indonesia",
-        "Sejarah Perjuangan Pahlawan dan Keragaman Budaya Nasional",
-        "Kegiatan Ekonomi Masyarakat dan Ekonomi Kreatif"
-      ],
-      "C_Pendidikan Agama dan Budi Pekerti": [
-        "Makna Iman kepada Hari Akhir, Qada dan Qadar",
-        "Kajian Ayat/Teks Kitab Suci tentang Persaudaraan dan Kepedulian Sosial",
-        "Akhlak Mulia: Jujur, Toleran, Peduli Lingkungan, dan Menghargai Perbedaan",
-        "Ibadah Sosial: Zakat, Infak, Sedekah, dan Pelayanan Sesama"
-      ],
-      "C_Pendidikan Pancasila": [
-        "Kronologi Sejarah Kelahiran Pancasila",
-        "Keterkaitan Sila-Sila Pancasila sebagai Kesatuan Utuh",
-        "Norma, Undang-Undang Dasar 1945, Hak dan Kewajiban",
-        "Bhinneka Tunggal Ika dan Pelestarian Budaya Daerah",
-        "Sistem Pemerintahan Daerah dan Negara Kesatuan Republik Indonesia"
-      ],
-      "C_Bahasa Indonesia": [
-        "Analisis Informasi Teks Nonfiksi dan Fiksi",
-        "Teks Eksplanasi Ilmiah",
-        "Teks Pidato Persuasif",
-        "Menulis Teks Laporan Hasil Pengamatan"
-      ],
-      "C_Matematika": [
-        "Bilangan Cacah sampai 1.000.000",
-        "Operasi Hitung Pecahan dan Desimal",
-        "Rasio dan Proporsi dalam Kehidupan Sehari-hari",
-        "Konstruksi dan Visualisasi Bangun Ruang (Kubus dan Balok)",
-        "Analisis Data, Modus, Median, dan Rata-Rata"
-      ],
-      "C_PJOK": [
-        "Variasi dan Kombinasi Pola Gerak Dasar Permainan Bola Besar",
-        "Aktivitas Kebugaran Jasmani dan Daya Tahan Tubuh",
-        "Senam Lantai dan Gerak Berirama",
-        "Pemeliharaan Kebersihan Alat Reproduksi dan Pencegahan Bahaya Rokok"
-      ],
-      "C_Seni dan Budaya (Seni Rupa)": [
-        "Unsur dan Prinsip Seni Rupa di Lingkungan Sekitar",
-        "Menggambar Perspektif dan Proporsi",
-        "Karya Kriya dari Bahan Daur Ulang",
-        "Pameran Karya Seni Rupa Sederhana"
-      ],
-      "C_Seni dan Budaya (Seni Musik)": [
-        "Notasi Angka, Notasi Balok, dan Birama Lagu",
-        "Menyanyikan Lagu Daerah dan Nasional dengan Teknik Vokal Tepat",
-        "Apresiasi dan Pertunjukan Musik Sederhana"
-      ],
-      "C_Bahasa Inggris": [
-        "Talking About Daily Activities (Simple Present)",
-        "Describing People, Animals, and Objects",
-        "Past Events and Experiences (Simple Past)",
-        "Giving Simple Instructions and Directions"
-      ],
-      "C_Informatika": [
-        "Berpikir Komputasional (Dekomposisi dan Pola)",
-        "Perangkat Keras dan Perangkat Lunak Komputer",
-        "Keamanan Digital dan Etika Berinternet",
-        "Pemrograman Visual Blok Sederhana"
-      ],
-      "C_Muatan Lokal / Bahasa Daerah": [
-        "Pidato / Sambutan Bahasa Daerah dan Sastra Lisan",
-        "Pelestarian Budaya, Adat Istiadat, dan Sejarah Lokal Daerah"
-      ]
-    };
-
-    const MAPEL_BY_FASE = {
-      A: [
-        "Pendidikan Agama dan Budi Pekerti",
-        "Pendidikan Pancasila",
-        "Bahasa Indonesia",
-        "Matematika",
-        "PJOK",
-        "Seni dan Budaya (Seni Rupa)",
-        "Seni dan Budaya (Seni Musik)",
-        "Bahasa Inggris (Opsional)",
-        "Muatan Lokal / Bahasa Daerah"
-      ],
-      B: [
-        "Pendidikan Agama dan Budi Pekerti",
-        "Pendidikan Pancasila",
-        "Bahasa Indonesia",
-        "Matematika",
-        "IPAS",
-        "PJOK",
-        "Seni dan Budaya (Seni Rupa)",
-        "Seni dan Budaya (Seni Musik)",
-        "Bahasa Inggris",
-        "Muatan Lokal / Bahasa Daerah"
-      ],
-      C: [
-        "IPAS",
-        "Pendidikan Agama dan Budi Pekerti",
-        "Pendidikan Pancasila",
-        "Bahasa Indonesia",
-        "Matematika",
-        "PJOK",
-        "Seni dan Budaya (Seni Rupa)",
-        "Seni dan Budaya (Seni Musik)",
-        "Bahasa Inggris",
-        "Informatika",
-        "Muatan Lokal / Bahasa Daerah"
-      ]
-    };
-
-    const CP_DATABASE = {
-      "C_IPAS": {
-        versi: "Keputusan Kepala BSKAP No. 032/H/KR/2024",
-        elemen: [
-          {
-            nama: "Pemahaman IPAS",
-            teks: "Murid memahami sistem organ tubuh manusia yang dikaitkan dengan cara menjaga kesehatan tubuhnya; hubungan antar komponen biotik dan abiotik serta pengaruhnya terhadap ekosistem; siklus air dan kaitannya dengan upaya menjaga ketersediaan air; fenomena gelombang bunyi dan cahaya dalam kehidupan sehari-hari; upaya penghematan energi serta pemanfaatan sumber energi alternatif dari sumber daya yang ada di sekitarnya sebagai upaya mitigasi perubahan iklim; sistem tata surya dan kaitannya dengan rotasi dan revolusi bumi; letak dan kondisi geografis negara Indonesia melalui peta konvensional/digital; sejarah perjuangan para pahlawan di lingkungan sekitar tempat tinggalnya; keragaman budaya nasional yang dikaitkan dengan konteks kebinekaan berdasarkan pemahamannya terhadap nilai-nilai kearifan lokal yang berlaku di wilayahnya; serta kegiatan ekonomi masyarakat dan ekonomi kreatif di lingkungan sekitar."
-          },
-          {
-            nama: "Keterampilan Proses",
-            teks: "Murid mengamati fenomena dan peristiwa secara sederhana, mencatat hasil pengamatannya, serta mencari persamaan dan perbedaannya; mengajukan pertanyaan lebih lanjut untuk memperjelas hasil pengamatan dan membuat prediksi tentang penyelidikan ilmiah; merencanakan dan melakukan langkah-langkah operasional untuk menjawab pertanyaan yang diajukan; memproses, menganalisis data dan informasi; mengevaluasi dan refleksi; serta mengomunikasikan hasil penyelidikan secara utuh yang ditunjang dengan argumen dalam berbagai media."
-          }
-        ]
-      },
-      "C_Matematika": {
-        versi: "Keputusan Kepala BSKAP No. 032/H/KR/2024",
-        elemen: [
-          {
-            nama: "Bilangan",
-            teks: "Murid dapat menunjukkan pemahaman dan intuisi bilangan (number sense) pada bilangan cacah sampai 1.000.000. Mereka dapat membaca, menulis, menentukan nilai tempat, membandingkan, mengurutkan, melakukan komposisi dan dekomposisi bilangan tersebut, serta menyelesaikan masalah yang berkaitan dengan uang dan operasi hitung pecahan."
-          },
-          {
-            nama: "Geometri",
-            teks: "Murid dapat mengonstruksi dan mengurai bangun ruang (kubus, balok, dan gabungannya) dan mengenali visualisasi spasial (bagian depan, atas, dan samping), serta membandingkan karakteristik antar bangun datar dan antar bangun ruang."
-          }
-        ]
-      },
-      "C_Bahasa Indonesia": {
-        versi: "Keputusan Kepala BSKAP No. 032/H/KR/2024",
-        elemen: [
-          {
-            nama: "Menyimak & Membaca",
-            teks: "Murid mampu menganalisis informasi dengan mengidentifikasikan ciri objek, urutan proses kejadian dan nilai-nilai dari berbagai tipe teks nonfiksi dan fiksi yang disajikan dalam bentuk lisan, teks aural, dan audio."
-          },
-          {
-            nama: "Berbicara & Menulis",
-            teks: "Murid mampu menyampaikan informasi secara lisan untuk tujuan menghibur dan meyakinkan mitra tutur sesuai kaidah dan konteks, serta menulis berbagai teks sederhana berdasarkan gagasan, hasil pengamatan, pengalaman, dan imajinasi."
-          }
-        ]
-      },
-      "C_Pendidikan Pancasila": {
-        versi: "Keputusan Kepala BSKAP No. 032/H/KR/2024",
-        elemen: [
-          {
-            nama: "Pancasila",
-            teks: "Murid memahami kronologi sejarah kelahiran Pancasila; meneladani sikap para perumus Pancasila dan menerapkan di lingkungan masyarakat; menghubungkan sila-sila dalam Pancasila sebagai suatu kesatuan yang utuh, menguraikan makna nilai-nilai Pancasila sebagai dasar negara, pandangan hidup, dan ideologi bangsa dan negara."
-          }
-        ]
-      }
-    };
-
-    const DPL_LIST = [
-      { id: 1, nama: "Keimanan dan Ketakwaan terhadap Tuhan YME", indikator: "Mensyukuri keteraturan alam semesta sebagai ciptaan Tuhan YME melalui doa dan sikap menjaga lingkungan." },
-      { id: 2, nama: "Kewargaan", indikator: "Menghargai perbedaan pendapat dalam diskusi kelompok dan menunjukkan kepedulian terhadap sesama." },
-      { id: 3, nama: "Penalaran Kritis", indikator: "Menganalisis informasi, membandingkan karakteristik objek, dan menarik simpulan berbasis bukti pengamatan." },
-      { id: 4, nama: "Kreativitas", indikator: "Menyajikan hasil pemahaman konsep ke dalam bentuk model visual, bagan, atau karya sederhana yang menarik." },
-      { id: 5, nama: "Kolaborasi", indikator: "Bekerja sama secara aktif, berbagi peran, dan menyelesaikan tugas kelompok sesuai kesepakatan." },
-      { id: 6, nama: "Kemandirian", indikator: "Bertanggung jawab menyelesaikan tugas individu dan lembar refleksi secara jujur." },
-      { id: 7, nama: "Kesehatan", indikator: "Menjaga kebugaran, posisi duduk yang baik, dan keselamatan saat melakukan aktivitas eksplorasi kelas." },
-      { id: 8, nama: "Komunikasi", indikator: "Menyampaikan gagasan dan hasil diskusi kelompok dengan bahasa Indonesia yang runtut dan santun." }
-    ];
-
-    const KONDISI_OPTIONS = [
-      "Proyektor / LCD",
-      "Panel Interaktif Digital (PID)",
-      "Laptop / Chromebook",
-      "Listrik & Internet Stabil",
-      "Internet Terbatas",
-      "HP Murid Tidak Diizinkan"
-    ];
-
-    // ========================
-    // 2. STATE DEFAULT (SESUAI ACUAN)
-    // ========================
-    const todayStr = new Date().toISOString().split('T')[0];
-
-    let state = {
-      currentStep: 1,
-      judulDokumen: "RENCANA PELAKSANAAN PEMBELAJARAN",
-      namaSekolah: "SD Negeri 3 Sungai Danau",
-      npsn: "",
-      desa: "Sungai Danau",
-      kecamatan: "Satui",
-      kabupaten: "",
-      namaGuru: "Muhammad Raydinor Rahman, S.Pd.",
-      jabatanGuru: "Wali Kelas VI D",
-      labelNip: "NIPPPK.",
-      nipGuru: "19980725 202421 1 014",
-      namaKepsek: "Patmasari, S.Pd.",
-      nipKepsek: "19680104 200701 2 026",
-      tempatTtd: "Sungai Danau",
-      tanggalModul: todayStr,
-      tahunAjaran: "2026/2027",
-      semester: "Ganjil",
-      ukuranKertas: "F4",
-      kelas: "6",
-      fase: "C",
-      mapel: "IPAS",
-      materi: "Sistem Tata Surya dan Kaitannya dengan Rotasi serta Revolusi Bumi",
-      jmlPertemuan: 1,
-      jpPerPertemuan: 2,
-      menitPerJp: 35,
-      jumlahMurid: 26,
-      kondisiSekolah: ["Proyektor / LCD", "Laptop / Chromebook", "HP Murid Tidak Diizinkan"],
-      selectedElemen: [0],
-      cpText: CP_DATABASE["C_IPAS"].elemen[0].teks,
-      tpList: [
-        "Melalui kegiatan belajar di Ruang Murid, murid menyebutkan anggota tata surya dan urutan planet dari Matahari dengan benar.",
-        "Melalui pengamatan kartu informasi dan diskusi kelompok pada pos belajar, murid membandingkan karakteristik planet dalam dan planet luar dengan tepat.",
-        "Melalui pembuatan model lintasan sederhana, murid menyajikan urutan serta ciri utama anggota tata surya secara runtut dan percaya diri."
-      ],
-      kesiapanMurid: "Sebagian besar murid sudah mengenal nama Matahari, Bumi, dan Bulan dari kehidupan sehari-hari, namun belum memahami urutan delapan planet serta perbedaan planet dalam dan luar.",
-      gayaBelajar: "Murid memiliki beragam gaya belajar: visual (tertarik pada gambar/diagram tata surya), auditori (menyimak penjelasan dan diskusi kelompok), serta kinestetik (menyusun kartu planet dan merotasi pos belajar).",
-      kebutuhanBelajar: "Murid yang memerlukan bimbingan diberi kartu bantuan bergambar dengan kata kunci urutan planet; murid yang cepat memahami diberi tantangan menganalisis hubungan jarak planet dengan lama revolusinya.",
-      karakteristikMateri: "Materi Tata Surya memuat pengetahuan faktual (nama dan urutan delapan planet, Matahari, satelit, asteroid, komet) dan konseptual (pengelompokan planet dalam dan luar). Sesuai diterapkan menggunakan model Station Rotation dan kooperatif agar murid aktif mengeksplorasi tiap pos.",
-      selectedDpl: [1, 3, 4, 5, 8],
-      modelPembelajaran: "Station Rotation (Rotasi Stasiun) dan Kooperatif",
-      lintasDisiplin: "Bahasa Indonesia (menyajikan informasi hasil pengamatan secara lisan dan tulisan), Matematika (membandingkan ukuran dan jarak relatif planet), Seni Rupa (menggambar sketsa lintasan orbit tata surya).",
-      kemitraan: "Orang tua mendampingi murid mengamati kenampakan Bulan/bintang di langit malam dari rumah dan berdiskusi tentang keteraturan ciptaan Tuhan.",
-      lingkungan: "Ruang kelas ditata menjadi 3 stasiun/pos belajar yang nyaman, aman, dan mendukung budaya saling menghargai pendapat saat berdiskusi.",
-      digital: "Laptop guru dan proyektor untuk menayangkan simulasi visual urutan tata surya (atau kartu gambar cetak dan bola berbagai ukuran sebagai media konkret jika listrik padam).",
-      durAwal: 10,
-      durMemahami: 15,
-      durMengaplikasi: 25,
-      durMerefleksi: 10,
-      durPenutup: 10,
-      langkahAwal: [
-        { teks: "Guru membuka pelajaran dengan salam, menanyakan kabar, mengajak murid berdoa bersama, dan mengecek kehadiran. (Berkesadaran)", prinsip: "Berkesadaran" },
-        { teks: "Apersepsi & Pemantik: Guru bertanya 'Benda langit apa saja yang pernah kalian lihat pada siang dan malam hari? Mengapa Bumi tidak bertabrakan dengan planet lain?' (Bermakna)", prinsip: "Bermakna" },
-        { teks: "Guru menyampaikan tujuan pembelajaran dan melakukan asesmen awal melalui tanya jawab singkat. (Menggembirakan)", prinsip: "Menggembirakan" }
-      ],
-      langkahMemahami: [
-        { teks: "Murid mengamati tayangan visual/poster sistem tata surya dan mencatat komponen utama (Matahari sebagai pusat tata surya, delapan planet, satelit, asteroid, meteoroid, dan komet). (Berkesadaran)", prinsip: "Berkesadaran" },
-        { teks: "Murid bersama guru mengidentifikasi urutan planet dari yang terdekat hingga terjauh dari Matahari menggunakan jembatan keledai yang mudah diingat. (Menggembirakan)", prinsip: "Menggembirakan" }
-      ],
-      langkahMengaplikasi: [
-        { teks: "Murid dibagi ke dalam 5 kelompok heterogen (masing-masing 5–6 murid) untuk melakukan kegiatan Station Rotation pada 3 pos belajar (8 menit per pos): Pos 1 (Kartu Urutan Planet), Pos 2 (Tabel Perbandingan Planet Dalam & Luar), Pos 3 (Sketsa Orbit Tata Surya). (Bermakna)", prinsip: "Bermakna" },
-        { teks: "Setiap kelompok mengisi Lembar Kerja Kelompok dan mempresentasikan hasil temuan di depan kelas sementara kelompok lain memberikan tanggapan. (Menggembirakan)", prinsip: "Menggembirakan" }
-      ],
-      langkahMerefleksi: [
-        { teks: "Murid menyimpulkan hal baru yang dipelajari dan menjawab pertanyaan refleksi: 'Bagian mana yang paling menarik hari ini dan konsep mana yang masih membingungkan?' (Berkesadaran)", prinsip: "Berkesadaran" },
-        { teks: "Tindak lanjut: Murid diminta mengamati langit malam bersama orang tua di rumah dan mencatat benda langit yang terlihat. (Bermakna)", prinsip: "Bermakna" }
-      ],
-      langkahPenutup: [
-        { teks: "Murid mengerjakan soal evaluasi tertulis secara mandiri untuk mengukur ketercapaian tujuan pembelajaran. (Berkesadaran)", prinsip: "Berkesadaran" },
-        { teks: "Guru memberikan apresiasi atas keaktifan seluruh kelompok, menyampaikan materi pertemuan berikutnya, serta menutup pelajaran dengan doa dan salam. (Menggembirakan)", prinsip: "Menggembirakan" }
-      ],
-      asesmenAwal: "Tanya jawab lisan menggunakan 3 pertanyaan pemantik untuk memetakan pengetahuan awal murid tentang benda langit dan Matahari.",
-      asesmenFormatif: "Observasi keaktifan dan kolaborasi selama rotasi stasiun serta penilaian hasil Lembar Kerja Kelompok.",
-      asesmenSumatif: "Tes tertulis individu (5 soal evaluasi) di akhir pembelajaran.",
-      soalEvaluasi: [
-        { soal: "Sebutkan pusat dari sistem tata surya kita dan jelaskan mengapa planet-planet tetap berada pada lintasannya!", kunci: "Matahari; karena adanya gaya gravitasi Matahari yang menarik planet-planet agar tetap beredar pada orbitnya.", skor: 20 },
-        { soal: "Tuliskan urutan delapan planet dalam tata surya mulai dari yang paling dekat dengan Matahari!", kunci: "Merkurius, Venus, Bumi, Mars, Jupiter, Saturnus, Uranus, Neptunus.", skor: 20 },
-        { soal: "Kelompokkan planet-planet berikut ke dalam planet dalam dan planet luar: Mars, Saturnus, Venus, Neptunus!", kunci: "Planet dalam: Venus, Mars. Planet luar: Saturnus, Neptunus.", skor: 20 },
-        { soal: "Sebutkan dua ciri khas planet Saturnus dan planet Mars!", kunci: "Saturnus memiliki cincin indah dari es dan debu; Mars berwarna kemerahan karena kandungan besi oksida.", skor: 20 },
-        { soal: "Apa perbedaan utama antara meteoroid, meteor, dan meteorit?", kunci: "Meteoroid berada di luar angkasa, meteor habis terbakar di atmosfer Bumi (bintang jatuh), meteorit sisa batuan yang jatuh sampai ke permukaan Bumi.", skor: 20 }
-      ]
-    };
-
-    // ========================
-    // 3. INISIALISASI & STORAGE
-    // ========================
-    function init() {
-      const saved = localStorage.getItem("modul_ajar_sd_state_v2");
-      if (saved) {
-        try { state = { ...state, ...JSON.parse(saved) }; } catch (e) {}
-      }
-      populateFormFromState();
-      populateMapelDropdown();
-      populateMateriDropdown();
-      renderKondisiCheckboxes();
-      renderCpElemenCheckboxes();
-      renderTpList();
-      renderDplList();
-      renderLangkahEditors();
-      updateTimeSummary();
-      renderPreview();
-    }
-
-    function saveToStorage() {
-      localStorage.setItem("modul_ajar_sd_state_v2", JSON.stringify(state));
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.remove("opacity-0");
-      setTimeout(() => t.classList.add("opacity-0"), 2600);
-    }
-
-    function saveProfile() {
-      const profile = {
-        namaSekolah: state.namaSekolah, npsn: state.npsn, desa: state.desa,
-        kecamatan: state.kecamatan, kabupaten: state.kabupaten,
-        namaGuru: state.namaGuru, jabatanGuru: state.jabatanGuru,
-        labelNip: state.labelNip, nipGuru: state.nipGuru,
-        namaKepsek: state.namaKepsek, nipKepsek: state.nipKepsek,
-        tempatTtd: state.tempatTtd, ukuranKertas: state.ukuranKertas,
-        kondisiSekolah: state.kondisiSekolah
-      };
-      localStorage.setItem("modul_ajar_sd_profile", JSON.stringify(profile));
-      showToast("Profil sekolah & guru berhasil disimpan!");
-    }
-
-    function duplicateModule() {
-      state.judulDokumen = state.judulDokumen + " (SALINAN)";
-      document.getElementById("judulDokumen").value = state.judulDokumen;
-      saveToStorage();
-      renderPreview();
-      showToast("Modul berhasil diduplikat!");
-    }
-
-    // ========================
-    // 4. NAVIGASI STEPPER
-    // ========================
-    const STEP_TITLES = {
-      1: "Langkah 1: Profil Sekolah & Guru",
-      2: "Langkah 2: Kelas, Mata Pelajaran & CP",
-      3: "Langkah 3: Tujuan Pembelajaran (TP)",
-      4: "Langkah 4: Identifikasi & Dimensi Profil Lulusan",
-      5: "Langkah 5: Desain, Langkah & Asesmen",
-      6: "Langkah 6: Pratinjau & Unduh Dokumen"
-    };
-
-    function goStep(step) {
-      state.currentStep = step;
-      document.querySelectorAll(".step-content").forEach(el => el.classList.add("hidden"));
-      document.getElementById("step-" + step).classList.remove("hidden");
-      document.getElementById("step-title").textContent = STEP_TITLES[step];
-
-      document.querySelectorAll(".step-tab").forEach((btn, idx) => {
-        if (idx + 1 === step) {
-          btn.className = "step-tab flex-1 py-1.5 px-2 rounded font-semibold bg-amber-400 text-indigo-950 text-center";
-        } else {
-          btn.className = "step-tab flex-1 py-1.5 px-2 rounded font-medium text-indigo-200 hover:bg-indigo-800 text-center";
-        }
-      });
-
-      document.getElementById("prevBtn").disabled = (step === 1);
-      document.getElementById("nextBtn").classList.toggle("hidden", step === 6);
-    }
-
-    function nextStep() { if (state.currentStep < 6) goStep(state.currentStep + 1); }
-    function prevStep() { if (state.currentStep > 1) goStep(state.currentStep - 1); }
-
-    // ========================
-    // 5. FORM BINDING & LOGIC
-    // ========================
-    function populateFormFromState() {
-      const fields = [
-        "judulDokumen", "namaSekolah", "npsn", "desa", "kecamatan", "kabupaten",
-        "namaGuru", "jabatanGuru", "labelNip", "nipGuru", "namaKepsek", "nipKepsek",
-        "tempatTtd", "tanggalModul", "tahunAjaran", "semester", "ukuranKertas",
-        "materi", "jmlPertemuan", "jpPerPertemuan", "menitPerJp", "jumlahMurid",
-        "cpText", "kesiapanMurid", "gayaBelajar", "kebutuhanBelajar", "karakteristikMateri",
-        "modelPembelajaran", "lintasDisiplin", "kemitraan", "lingkungan", "digital",
-        "durAwal", "durMemahami", "durMengaplikasi", "durMerefleksi", "durPenutup",
-        "asesmenAwal", "asesmenFormatif", "asesmenSumatif"
-      ];
-      fields.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = state[id] ?? "";
-      });
-      document.getElementById("kelasSelect").value = state.kelas;
-    }
-
-    function updateState() {
-      const fields = [
-        "judulDokumen", "namaSekolah", "npsn", "desa", "kecamatan", "kabupaten",
-        "namaGuru", "jabatanGuru", "labelNip", "nipGuru", "namaKepsek", "nipKepsek",
-        "tempatTtd", "tanggalModul", "tahunAjaran", "semester", "ukuranKertas",
-        "materi", "cpText", "kesiapanMurid", "gayaBelajar", "kebutuhanBelajar", "karakteristikMateri",
-        "modelPembelajaran", "lintasDisiplin", "kemitraan", "lingkungan", "digital",
-        "asesmenAwal", "asesmenFormatif", "asesmenSumatif"
-      ];
-      fields.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) state[id] = el.value;
-      });
-
-      state.jmlPertemuan = parseInt(document.getElementById("jmlPertemuan").value) || 1;
-      state.jpPerPertemuan = parseInt(document.getElementById("jpPerPertemuan").value) || 2;
-      state.menitPerJp = parseInt(document.getElementById("menitPerJp").value) || 35;
-      state.jumlahMurid = parseInt(document.getElementById("jumlahMurid").value) || 26;
-
-      state.durAwal = parseInt(document.getElementById("durAwal").value) || 0;
-      state.durMemahami = parseInt(document.getElementById("durMemahami").value) || 0;
-      state.durMengaplikasi = parseInt(document.getElementById("durMengaplikasi").value) || 0;
-      state.durMerefleksi = parseInt(document.getElementById("durMerefleksi").value) || 0;
-      state.durPenutup = parseInt(document.getElementById("durPenutup").value) || 0;
-
-      updateTimeSummary();
-      saveToStorage();
-      renderPreview();
-    }
-
-    function handleDateChange() {
-      const val = document.getElementById("tanggalModul").value;
-      state.tanggalModul = val;
-      if (val) {
-        const d = new Date(val);
-        const y = d.getFullYear();
-        const m = d.getMonth() + 1;
-        if (m >= 7) {
-          state.semester = "Ganjil";
-          state.tahunAjaran = `${y}/${y + 1}`;
-        } else {
-          state.semester = "Genap";
-          state.tahunAjaran = `${y - 1}/${y}`;
-        }
-        document.getElementById("semester").value = state.semester;
-        document.getElementById("tahunAjaran").value = state.tahunAjaran;
-      }
-      updateState();
-    }
-
-    function getFaseFromKelas(k) {
-      const num = parseInt(k);
-      if (num <= 2) return "A";
-      if (num <= 4) return "B";
-      return "C";
-    }
-
-    function populateMateriDropdown() {
-      const key = `${state.fase}_${state.mapel}`;
-      const list = MATERI_KEMENDIKDASMEN[key] || [
-        `Lingkup Materi ${state.mapel} Fase ${state.fase} (Sesuai CP Kemendikdasmen)`
-      ];
-      const sel = document.getElementById("materiSelect");
-      if (!sel) return;
-      if (!list.includes(state.materi)) {
-        state.materi = list[0];
-      }
-      sel.innerHTML = list.map(m => `<option value="${m}" ${m === state.materi ? "selected" : ""}>${m}</option>`).join("");
-      document.getElementById("materi").value = state.materi;
-    }
-
-    function handleMateriSelectChange() {
-      const val = document.getElementById("materiSelect").value;
-      state.materi = val;
-      document.getElementById("materi").value = val;
-      generateTpAuto();
-      regenerateFullModule();
-    }
-
-    function populateMapelDropdown() {
-      const fase = getFaseFromKelas(state.kelas);
-      state.fase = fase;
-      const list = MAPEL_BY_FASE[fase] || [];
-      const sel = document.getElementById("mapelSelect");
-      sel.innerHTML = list.map(m => `<option value="${m}" ${m === state.mapel ? "selected" : ""}>${m}</option>`).join("");
-      if (!list.includes(state.mapel)) {
-        state.mapel = list[0];
-        sel.value = state.mapel;
-      }
-    }
-
-    function handleKelasChange() {
-      state.kelas = document.getElementById("kelasSelect").value;
-      populateMapelDropdown();
-      populateMateriDropdown();
-      resetCpFromDb();
-      generateTpAuto();
-      regenerateFullModule();
-    }
-
-    function handleMapelChange() {
-      state.mapel = document.getElementById("mapelSelect").value;
-      populateMateriDropdown();
-      resetCpFromDb();
-      generateTpAuto();
-      regenerateFullModule();
-    }
-
-    function resetCpFromDb() {
-      const key = `${state.fase}_${state.mapel}`;
-      const found = CP_DATABASE[key];
-      state.selectedElemen = [0];
-      if (found) {
-        state.cpText = found.elemen[0].teks;
-      } else {
-        state.cpText = `Murid memahami dan menguasai konsep dasar serta keterampilan proses pada mata pelajaran ${state.mapel} Fase ${state.fase} sesuai Keputusan Kepala BSKAP No. 032/H/KR/2024 tentang Capaian Pembelajaran pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah pada Kurikulum Merdeka.`;
-      }
-      document.getElementById("cpText").value = state.cpText;
-      renderCpElemenCheckboxes();
-      updateState();
-    }
-
-    function renderCpElemenCheckboxes() {
-      const key = `${state.fase}_${state.mapel}`;
-      const found = CP_DATABASE[key];
-      const box = document.getElementById("cpElemenList");
-      if (!found) {
-        box.innerHTML = `<div class="text-xs text-slate-600 bg-slate-50 p-2 rounded border">Versi SK: <strong>Keputusan Kepala BSKAP No. 032/H/KR/2024</strong></div>`;
-        return;
-      }
-      box.innerHTML = `<div class="text-[11px] text-slate-600 mb-1">Versi SK: <strong>${found.versi}</strong> &mdash; Pilih elemen CP:</div>` +
-        found.elemen.map((el, idx) => `
-          <label class="flex items-center gap-2 text-xs bg-slate-50 px-2.5 py-1.5 rounded border cursor-pointer">
-            <input type="checkbox" ${state.selectedElemen.includes(idx) ? "checked" : ""} onchange="toggleCpElemen(${idx})" />
-            <span class="font-medium">${el.nama}</span>
-          </label>
-        `).join("");
-    }
-
-    function toggleCpElemen(idx) {
-      const key = `${state.fase}_${state.mapel}`;
-      const found = CP_DATABASE[key];
-      if (!found) return;
-      if (state.selectedElemen.includes(idx)) {
-        state.selectedElemen = state.selectedElemen.filter(i => i !== idx);
-      } else {
-        state.selectedElemen.push(idx);
-      }
-      state.cpText = state.selectedElemen.sort().map(i => found.elemen[i].teks).join("\n\n");
-      document.getElementById("cpText").value = state.cpText;
-      updateState();
-    }
-
-    function renderKondisiCheckboxes() {
-      const box = document.getElementById("kondisiContainer");
-      box.innerHTML = KONDISI_OPTIONS.map(opt => `
-        <label class="flex items-center gap-1.5 cursor-pointer">
-          <input type="checkbox" ${state.kondisiSekolah.includes(opt) ? "checked" : ""} onchange="toggleKondisi('${opt}')" />
-          <span>${opt}</span>
-        </label>
-      `).join("");
-    }
-
-    function toggleKondisi(opt) {
-      if (state.kondisiSekolah.includes(opt)) {
-        state.kondisiSekolah = state.kondisiSekolah.filter(x => x !== opt);
-      } else {
-        state.kondisiSekolah.push(opt);
-      }
-      updateState();
-    }
-
-    function updateTimeSummary() {
-      const total = state.jmlPertemuan * state.jpPerPertemuan * state.menitPerJp;
-      document.getElementById("totalMenitLabel").textContent = `${total} menit`;
-      const jmlKelompok = Math.max(2, Math.round(state.jumlahMurid / 5));
-      const perKelompok = Math.floor(state.jumlahMurid / jmlKelompok);
-      document.getElementById("kelompokLabel").textContent = `${jmlKelompok} kelompok (${perKelompok}-${perKelompok + 1} murid)`;
-
-      const sumDur = state.durAwal + state.durMemahami + state.durMengaplikasi + state.durMerefleksi + state.durPenutup;
-      const badge = document.getElementById("durasiValidationBadge");
-      badge.textContent = `${sumDur} / ${total} menit`;
-      if (sumDur === total) {
-        badge.className = "text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800";
-      } else {
-        badge.className = "text-[11px] font-semibold px-2 py-0.5 rounded bg-rose-100 text-rose-800";
-      }
-    }
-
-    // ========================
-    // 6. EDITOR TP, DPL & LANGKAH
-    // ========================
-    function renderTpList() {
-      const box = document.getElementById("tpList");
-      box.innerHTML = state.tpList.map((tp, idx) => `
-        <div class="flex gap-2 items-start bg-slate-50 p-2 rounded-lg border">
-          <span class="font-bold text-xs text-indigo-800 pt-2">${idx + 1}.</span>
-          <textarea rows="2" oninput="editTp(${idx}, this.value)" class="flex-1 border rounded px-2 py-1 text-xs">${tp}</textarea>
-          <button onclick="removeTp(${idx})" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded text-xs font-bold" title="Hapus">&times;</button>
-        </div>
-      `).join("");
-    }
-
-    function editTp(idx, val) { state.tpList[idx] = val; saveToStorage(); renderPreview(); }
-    function addTpItem() { state.tpList.push("Melalui kegiatan diskusi kelompok, murid mampu menjelaskan konsep utama materi dengan tepat."); renderTpList(); updateState(); }
-    function removeTp(idx) { if (state.tpList.length > 1) { state.tpList.splice(idx, 1); renderTpList(); updateState(); } }
-
-    function generateTpAuto() {
-      const m = state.materi || "materi pembelajaran";
-      state.tpList = [
-        `Melalui kegiatan pengamatan media pembelajaran, murid mengidentifikasi konsep dasar ${m} dengan benar.`,
-        `Melalui diskusi kelompok pada pos belajar, murid menganalisis keterkaitan komponen dalam ${m} dengan tepat.`,
-        `Melalui penyusunan karya/presentasi kelompok, murid menyajikan hasil pemahaman tentang ${m} secara runtut dan percaya diri.`
-      ];
-      renderTpList();
-      updateState();
-    }
-
-    function renderDplList() {
-      const box = document.getElementById("dplContainer");
-      box.innerHTML = DPL_LIST.map(d => {
-        const checked = state.selectedDpl.includes(d.id);
-        return `
-          <label class="flex items-start gap-2 p-2 rounded-lg border ${checked ? 'bg-indigo-50/70 border-indigo-300' : 'bg-white'} cursor-pointer">
-            <input type="checkbox" class="mt-0.5" ${checked ? "checked" : ""} onchange="toggleDpl(${d.id})" />
-            <div class="text-xs">
-              <div class="font-semibold text-slate-800">DPL ${d.id} &ndash; ${d.nama}</div>
-              <div class="text-slate-500 text-[11px]">${d.indikator}</div>
-            </div>
-          </label>
-        `;
-      }).join("");
-    }
-
-    function toggleDpl(id) {
-      if (state.selectedDpl.includes(id)) {
-        state.selectedDpl = state.selectedDpl.filter(x => x !== id);
-      } else {
-        state.selectedDpl.push(id);
-      }
-      renderDplList();
-      updateState();
-    }
-
-    function renderLangkahEditors() {
-      const sections = [
-        { key: "langkahAwal", label: "Kegiatan Pendahuluan" },
-        { key: "langkahMemahami", label: "Kegiatan Inti &ndash; Memahami" },
-        { key: "langkahMengaplikasi", label: "Kegiatan Inti &ndash; Mengaplikasi" },
-        { key: "langkahMerefleksi", label: "Kegiatan Inti &ndash; Merefleksi" },
-        { key: "langkahPenutup", label: "Kegiatan Penutup" }
-      ];
-      const container = document.getElementById("langkahEditorContainer");
-      container.innerHTML = sections.map(sec => `
-        <div class="bg-slate-50 p-2.5 rounded-lg border space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="font-semibold text-xs text-slate-800">${sec.label}</span>
-            <button onclick="addLangkah('${sec.key}')" class="text-[11px] text-indigo-700 font-semibold hover:underline">+ Tambah Butir</button>
-          </div>
-          ${state[sec.key].map((item, idx) => `
-            <div class="flex gap-1.5 items-start">
-              <textarea rows="2" oninput="editLangkah('${sec.key}', ${idx}, this.value)" class="flex-1 border rounded px-2 py-1 text-xs bg-white">${item.teks}</textarea>
-              <button onclick="removeLangkah('${sec.key}', ${idx})" class="text-rose-600 text-xs font-bold px-1.5 py-1">&times;</button>
-            </div>
-          `).join("")}
-        </div>
-      `).join("");
-    }
-
-    function editLangkah(key, idx, val) { state[key][idx].teks = val; saveToStorage(); renderPreview(); }
-    function addLangkah(key) { state[key].push({ teks: "Kegiatan pembelajaran interaktif bersama murid. (Bermakna)", prinsip: "Bermakna" }); renderLangkahEditors(); updateState(); }
-    function removeLangkah(key, idx) { if (state[key].length > 1) { state[key].splice(idx, 1); renderLangkahEditors(); updateState(); } }
-
-    function regenerateFullModule() {
-      const m = state.materi;
-      const total = state.jmlPertemuan * state.jpPerPertemuan * state.menitPerJp;
-      state.durAwal = Math.round(total * 0.15);
-      state.durMemahami = Math.round(total * 0.22);
-      state.durMengaplikasi = Math.round(total * 0.35);
-      state.durMerefleksi = Math.round(total * 0.14);
-      state.durPenutup = total - (state.durAwal + state.durMemahami + state.durMengaplikasi + state.durMerefleksi);
-
-      const jmlKelompok = Math.max(2, Math.round(state.jumlahMurid / 5));
-      state.langkahMemahami[0].teks = `Murid mengamati tayangan visual/media pembelajaran tentang ${m} dan mencatat poin-poin penting bersama guru. (Berkesadaran)`;
-      state.langkahMengaplikasi[0].teks = `Murid dibagi ke dalam ${jmlKelompok} kelompok heterogen (total ${state.jumlahMurid} murid) untuk menyelesaikan tantangan kontekstual tentang ${m} pada pos belajar. (Bermakna)`;
-      state.karakteristikMateri = `Materi ${m} pada mata pelajaran ${state.mapel} Kelas ${romawiKelas(state.kelas)} memuat pengetahuan faktual dan konseptual yang dekat dengan pengalaman murid, sehingga efektif dipelajari melalui ${state.modelPembelajaran}.`;
-
-      populateFormFromState();
-      renderLangkahEditors();
-      updateState();
-    }
-
-    // ========================
-    // 7. FORMATTER & PRATINJAU DOKUMEN
-    // ========================
-    function romawiKelas(k) {
-      return { "1": "I", "2": "II", "3": "III", "4": "IV", "5": "V", "6": "VI" }[k] || k;
-    }
-
-    function formatTanggalIndo(isoStr) {
-      if (!isoStr) return "";
-      const bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-      const parts = isoStr.split("-");
-      if (parts.length !== 3) return isoStr;
-      return `${parseInt(parts[2])} ${bulan[parseInt(parts[1]) - 1]} ${parts[0]}`;
-    }
-
-    function formatLangkahText(teks) {
-      const showTag = document.getElementById("showPrinsipTag")?.checked ?? true;
-      if (showTag) return teks;
-      return teks.replace(/\s*\((Berkesadaran|Bermakna|Menggembirakan)\)/gi, "");
-    }
-
-    function renderPreview() {
-      const totalMenit = state.jmlPertemuan * state.jpPerPertemuan * state.menitPerJp;
-      const totalJp = state.jmlPertemuan * state.jpPerPertemuan;
-      const paperClass = "paper-" + state.ukuranKertas;
-      document.getElementById("paperBadge").textContent = `Kertas: ${state.ukuranKertas} • Times New Roman 12 pt`;
-
-      const dplHtml = DPL_LIST.map(d => {
-        const checked = state.selectedDpl.includes(d.id);
-        return `<li>${checked ? "&#9745;" : "&#9744;"} <strong>DPL ${d.id} &ndash; ${d.nama}</strong>${checked ? `: ${d.indikator}` : ""}</li>`;
-      }).join("");
-
-      const tpHtml = state.tpList.map(tp => `<li>${tp}</li>`).join("");
-
-      const renderBullets = (arr) => `<ul class="doc-ul">${arr.map(i => `<li>${formatLangkahText(i.teks)}</li>`).join("")}</ul>`;
-
-      const lampiran1Html = document.getElementById("incLampiran1")?.checked ? `
-        <div class="page-break-before">
-          <div style="text-align:center; font-weight:bold; margin-bottom:12px;">
-            LAMPIRAN 1<br/>RUBRIK PENILAIAN ASESMEN AWAL
-          </div>
-          <table class="doc-table">
-            <thead>
-              <tr>
-                <th style="width:12%;">Skor</th>
-                <th style="width:28%;">Kategori</th>
-                <th>Indikator Kesiapan Murid</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td style="text-align:center;">4</td><td>Sangat Siap</td><td>Mampu menjawab seluruh pertanyaan pemantik dengan tepat dan memberikan contoh nyata.</td></tr>
-              <tr><td style="text-align:center;">3</td><td>Siap</td><td>Mampu menjawab sebagian besar pertanyaan pemantik dengan benar.</td></tr>
-              <tr><td style="text-align:center;">2</td><td>Cukup Siap</td><td>Menjawab pertanyaan pemantik dengan bantuan pancingan dari guru.</td></tr>
-              <tr><td style="text-align:center;">1</td><td>Perlu Bimbingan</td><td>Belum mampu menjawab pertanyaan dasar dan memerlukan pendampingan khusus.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      ` : "";
-
-      const selectedDplNames = DPL_LIST.filter(d => state.selectedDpl.includes(d.id)).map(d => d.nama).join(", ");
-      const rowsMurid = Array.from({ length: Math.min(state.jumlahMurid, 35) }, (_, i) => `
-        <tr>
-          <td style="text-align:center;">${i + 1}</td>
-          <td>............................................................</td>
-          <td></td><td></td><td></td><td></td>
-        </tr>
-      `).join("");
-
-      const lampiran2Html = document.getElementById("incLampiran2")?.checked ? `
-        <div class="page-break-before">
-          <div style="text-align:center; font-weight:bold; margin-bottom:12px;">
-            LAMPIRAN 2<br/>LEMBAR OBSERVASI PENILAIAN SIKAP (DIMENSI PROFIL LULUSAN)
-          </div>
-          <p style="font-size:11pt; margin-bottom:6px;"><strong>Dimensi yang Diamati:</strong> ${selectedDplNames || "-"}</p>
-          <table class="doc-table" style="font-size:10pt;">
-            <thead>
-              <tr>
-                <th style="width:7%; text-align:center;">No</th>
-                <th style="width:45%;">Nama Murid</th>
-                <th style="width:12%; text-align:center;">SB (4)</th>
-                <th style="width:12%; text-align:center;">B (3)</th>
-                <th style="width:12%; text-align:center;">C (2)</th>
-                <th style="width:12%; text-align:center;">PB (1)</th>
-              </tr>
-            </thead>
-            <tbody>${rowsMurid}</tbody>
-          </table>
-          <p style="font-size:10pt;"><em>Keterangan: SB = Sangat Baik, B = Baik, C = Cukup, PB = Perlu Bimbingan. Nilai = (Skor Perolehan / Skor Maksimal) &times; 100.</em></p>
-        </div>
-      ` : "";
-
-      const lampiran3Html = document.getElementById("incLampiran3")?.checked ? `
-        <div class="page-break-before">
-          <div style="text-align:center; font-weight:bold; margin-bottom:12px;">
-            LAMPIRAN 3<br/>SOAL EVALUASI DAN PEDOMAN PENSKORAN
-          </div>
-          <table style="width:100%; margin-bottom:10px; font-size:11pt;">
-            <tr>
-              <td style="width:55%;">Nama Murid : ....................................................</td>
-              <td style="width:45%;">Kelas / No. Absen : ${romawiKelas(state.kelas)} / ..........</td>
-            </tr>
-          </table>
-          <table class="doc-table" style="font-size:10.5pt;">
-            <thead>
-              <tr>
-                <th style="width:7%; text-align:center;">No</th>
-                <th style="width:43%;">Butir Soal Evaluasi</th>
-                <th style="width:38%;">Kunci Jawaban</th>
-                <th style="width:12%; text-align:center;">Skor</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${state.soalEvaluasi.map((s, idx) => `
-                <tr>
-                  <td style="text-align:center;">${idx + 1}</td>
-                  <td>${s.soal}</td>
-                  <td>${s.kunci}</td>
-                  <td style="text-align:center;">${s.skor}</td>
-                </tr>
-              `).join("")}
-              <tr>
-                <td colspan="3" style="text-align:right; font-weight:bold;">Total Skor Maksimal</td>
-                <td style="text-align:center; font-weight:bold;">100</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      ` : "";
-
-      const html = `
-        <div id="printable-area" class="paper-sheet ${paperClass}">
-          <div style="text-align:center; font-weight:bold; font-size:13pt; text-transform:uppercase; margin-bottom:14px;">
-            ${state.judulDokumen}
-          </div>
-
-          <!-- BLOK IDENTITAS -->
-          <table style="width:100%; border-collapse:collapse; margin-bottom:12px; font-size:11.5pt;">
-            <tr><td style="width:26%; font-weight:bold;">Satuan Pendidikan</td><td style="width:2%;">:</td><td>${state.namaSekolah}${state.npsn ? ` (NPSN: ${state.npsn})` : ""}</td></tr>
-            <tr><td style="font-weight:bold;">Nama Penyusun</td><td>:</td><td>${state.namaGuru}</td></tr>
-            <tr><td style="font-weight:bold;">Mata Pelajaran</td><td>:</td><td>${state.mapel}</td></tr>
-            <tr><td style="font-weight:bold;">Materi</td><td>:</td><td>${state.materi}</td></tr>
-            <tr><td style="font-weight:bold;">Fase / Kelas / Semester</td><td>:</td><td>Fase ${state.fase} / Kelas ${romawiKelas(state.kelas)} / ${state.semester} (${state.tahunAjaran})</td></tr>
-            <tr><td style="font-weight:bold;">Alokasi Waktu</td><td>:</td><td>${state.jmlPertemuan} Pertemuan (${totalJp} JP &times; ${state.menitPerJp} menit = ${totalMenit} menit)</td></tr>
-          </table>
-
-          <!-- TABEL UTAMA DUA KOLOM -->
-          <table class="doc-table">
-            <thead>
-              <tr>
-                <th class="doc-label-col">Komponen</th>
-                <th class="doc-content-col">Uraian Perencanaan Pembelajaran Mendalam</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="doc-label-col">Identifikasi</td>
-                <td class="doc-content-col">
-                  <strong>Kesiapan Murid :</strong>
-                  <p style="margin:2px 0 6px 0;">${state.kesiapanMurid}</p>
-                  <strong>Minat &amp; Gaya Belajar :</strong>
-                  <p style="margin:2px 0 6px 0;">${state.gayaBelajar}</p>
-                  <strong>Kebutuhan Belajar :</strong>
-                  <p style="margin:2px 0 6px 0;">${state.kebutuhanBelajar}</p>
-                  <strong>Karakteristik Materi Pelajaran :</strong>
-                  <p style="margin:2px 0 6px 0;">${state.karakteristikMateri}</p>
-                  <strong>Dimensi Profil Lulusan :</strong>
-                  <ul class="doc-ul" style="list-style-type:none; margin-left:4px;">${dplHtml}</ul>
-                </td>
-              </tr>
-              <tr>
-                <td class="doc-label-col">Desain Pembelajaran</td>
-                <td class="doc-content-col">
-                  <strong>Capaian Pembelajaran :</strong>
-                  <p style="margin:2px 0 6px 0;">${state.cpText}</p>
-                  <strong>Tujuan Pembelajaran :</strong>
-                  <ol class="doc-ol">${tpHtml}</ol>
-                  <strong>Lintas Disiplin Ilmu :</strong>
-                  <p style="margin:2px 0 6px 0;">${state.lintasDisiplin}</p>
-                  <strong>Praktik Pedagogis :</strong>
-                  <p style="margin:2px 0 6px 0;">Model ${state.modelPembelajaran} dengan pendekatan Pembelajaran Mendalam (berkesadaran, bermakna, menggembirakan).</p>
-                  <strong>Kemitraan Pembelajaran :</strong>
-                  <p style="margin:2px 0 6px 0;">${state.kemitraan}</p>
-                  <strong>Lingkungan Pembelajaran :</strong>
-                  <p style="margin:2px 0 6px 0;">${state.lingkungan}</p>
-                  <strong>Pemanfaatan Digital :</strong>
-                  <p style="margin:2px 0 0 0;">${state.digital}</p>
-                </td>
-              </tr>
-              <tr>
-                <td class="doc-label-col">Langkah-Langkah<br/>Pengalaman Belajar</td>
-                <td class="doc-content-col">
-                  <strong>Pendahuluan (${state.durAwal} menit)</strong>
-                  ${renderBullets(state.langkahAwal)}
-
-                  <strong>Kegiatan Inti (${state.durMemahami + state.durMengaplikasi + state.durMerefleksi} menit)</strong><br/>
-                  <strong>1. Memahami (${state.durMemahami} menit)</strong>
-                  ${renderBullets(state.langkahMemahami)}
-
-                  <strong>2. Mengaplikasi (${state.durMengaplikasi} menit)</strong>
-                  ${renderBullets(state.langkahMengaplikasi)}
-
-                  <strong>3. Merefleksi (${state.durMerefleksi} menit)</strong>
-                  ${renderBullets(state.langkahMerefleksi)}
-
-                  <strong>Penutup (${state.durPenutup} menit)</strong>
-                  ${renderBullets(state.langkahPenutup)}
-                </td>
-              </tr>
-              <tr>
-                <td class="doc-label-col">Asesmen Pembelajaran</td>
-                <td class="doc-content-col">
-                  <ul class="doc-ul">
-                    <li><strong>Asesmen Awal :</strong> ${state.asesmenAwal}</li>
-                    <li><strong>Asesmen Formatif :</strong> ${state.asesmenFormatif}</li>
-                    <li><strong>Asesmen Sumatif :</strong> ${state.asesmenSumatif}</li>
-                  </ul>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-
-          <!-- TABEL KRITERIA KETERCAPAIAN 3 KOLOM -->
-          <div style="font-weight:bold; margin-top:8px; margin-bottom:4px; font-size:11pt;">Kriteria Ketercapaian Tujuan Pembelajaran :</div>
-          <table class="doc-table" style="font-size:10.5pt;">
-            <thead>
-              <tr>
-                <th style="width:36%;">Kriteria</th>
-                <th style="width:32%;">Memenuhi</th>
-                <th style="width:32%;">Belum Memenuhi</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${state.tpList.map((tp, idx) => `
-                <tr>
-                  <td>Ketercapaian TP ${idx + 1}</td>
-                  <td>Murid mampu menunjukkan penguasaan kompetensi sesuai indikator pada TP ${idx + 1} secara mandiri dan tepat.</td>
-                  <td>Murid masih memerlukan bimbingan guru untuk mencapai indikator pada TP ${idx + 1}.</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-
-          <!-- BLOK TANDA TANGAN -->
-          <table style="width:100%; border-collapse:collapse; margin-top:20px; font-size:11.5pt; page-break-inside:avoid;">
-            <tr>
-              <td style="width:55%;"></td>
-              <td style="width:45%;">${state.tempatTtd}, ${formatTanggalIndo(state.tanggalModul)}</td>
-            </tr>
-            <tr>
-              <td>Mengetahui,<br/>Kepala Sekolah</td>
-              <td><br/>${state.jabatanGuru}</td>
-            </tr>
-            <tr>
-              <td style="height:60px;"></td>
-              <td style="height:60px;"></td>
-            </tr>
-            <tr>
-              <td><strong><u>${state.namaKepsek.toUpperCase()}</u></strong><br/>NIP. ${state.nipKepsek}</td>
-              <td><strong><u>${state.namaGuru.toUpperCase()}</u></strong><br/>${state.labelNip} ${state.nipGuru}</td>
-            </tr>
-          </table>
-
-          ${lampiran1Html}
-          ${lampiran2Html}
-          ${lampiran3Html}
-        </div>
-      `;
-
-      document.getElementById("document-preview").innerHTML = html;
-    }
-
-    // ========================
-    // 8. EKSPOR WORD (.DOC) F4
-    // ========================
-    function exportWord() {
-      const content = document.getElementById("printable-area").innerHTML;
-      const paperDimensions = {
-        F4: "8.5in 14in",
-        A4: "21cm 29.7cm",
-        Letter: "8.5in 11in"
-      };
-      const pageSize = paperDimensions[state.ukuranKertas] || "8.5in 14in";
-
-      const wordHtml = `
-        <html xmlns:o='urn:schemas-microsoft-com:office:office'
-              xmlns:w='urn:schemas-microsoft-com:office:word'
-              xmlns='http://www.w3.org/TR/REC-html40'>
-        <head>
-          <meta charset='utf-8'>
-          <title>Modul Ajar ${state.materi}</title>
-          <style>
-            @page WordSection1 {
-              size: ${pageSize};
-              margin: 2.54cm 2.54cm 2.54cm 2.54cm;
-              mso-header-margin: 1.27cm;
-              mso-footer-margin: 1.27cm;
-            }
-            div.WordSection1 { page: WordSection1; }
-            body { font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.25; }
-            .doc-table { width: 100%; border-collapse: collapse; margin-top: 6pt; margin-bottom: 10pt; font-size: 11pt; }
-            .doc-table th, .doc-table td { border: 1pt solid #000000; padding: 5pt 6pt; vertical-align: top; }
-            .doc-table th { background-color: #D9D9D9; font-weight: bold; }
-            .doc-label-col { width: 22.5%; font-weight: bold; background-color: #F2F2F2; }
-            .doc-content-col { width: 77.5%; }
-            .doc-ul { margin: 2pt 0 6pt 16pt; padding: 0; }
-            .doc-ol { margin: 2pt 0 6pt 18pt; padding: 0; }
-            .page-break-before { page-break-before: always; }
-          </style>
-        </head>
-        <body>
-          <div class="WordSection1">${content}</div>
-        </body>
-        </html>
-      `;
-
-      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const safeGuru = state.namaGuru.replace(/[^a-zA-Z0-9]/g, '_').replace(/_+/g, '_');
-      const safeMapel = state.mapel.replace(/[^a-zA-Z0-9]/g, '_');
-      const safeMateri = state.materi.replace(/[^a-zA-Z0-9]/g, '_');
-      a.href = url;
-      a.download = `${safeGuru}_Modul_Ajar_${safeMapel}_${safeMateri}.doc`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast("File Word berhasil diunduh!");
-    }
-
-    window.addEventListener("DOMContentLoaded", init);
-  </script>
-</body>
-</html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generator Modul Ajar SD</title>
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--tx:#1f2937;--ac:#1d4ed8;--bd:#d1d5db}
+@media(prefers-color-scheme:dark){:root{--bg:#111827;--card:#1f2937;--tx:#e5e7eb;--ac:#60a5fa;--bd:#374151}}
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:12px 16px;background:var(--ac);color:#fff;font-weight:600;font-size:16px}
+main{display:grid;grid-template-columns:380px 1fr;gap:12px;padding:12px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+aside{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:12px;max-height:calc(100vh - 80px);overflow:auto}
+@media(max-width:900px){aside{max-height:none}}
+fieldset{border:1px solid var(--bd);border-radius:6px;margin:0 0 10px;padding:8px}legend{font-weight:600;padding:0 4px}
+label{display:block;margin:6px 0 2px;font-size:12px}
+input,select,textarea{width:100%;padding:6px;border:1px solid var(--bd);border-radius:5px;background:var(--bg);color:var(--tx);font:inherit}
+input[type=checkbox]{width:auto;margin-right:4px}.chk label{display:inline-block;margin-right:8px}
+.row{display:flex;gap:6px}.row>*{flex:1}
+button{padding:8px 12px;border:0;border-radius:6px;background:var(--ac);color:#fff;font:inherit;cursor:pointer;margin:3px 3px 0 0}
+button.s{background:#6b7280}.note{font-size:11px;opacity:.75}.warn{color:#b45309;font-size:12px}
+#wrap{overflow:auto;background:#9ca3af;padding:12px;border-radius:8px}
+#paper{background:#fff;color:#000;margin:0 auto;font:11pt "Times New Roman",serif;line-height:1.35;box-shadow:0 2px 8px #0005}
+#paper table{border-collapse:collapse;width:100%}#paper td,#paper th{border:1px solid #000;padding:4px 6px;vertical-align:top;font-size:11pt}
+#paper th{background:#D9D9D9}#paper ul{margin:2px 0 4px;padding-left:20px}#paper h3{margin:6px 0 2px;font-size:12pt}
+#paper .pr{font-size:9pt;color:#555;font-style:italic}#paper.hp .pr{display:none}#paper .id td{border:0;padding:0;font-size:12pt}.pb{page-break-before:always}
+@media print{body{background:#fff}header,aside,.np{display:none!important}main{display:block;padding:0}#wrap{padding:0;background:none}#paper{box-shadow:none}}
+</style></head><body>
+<header>Generator Modul Ajar SD · Pembelajaran Mendalam</header>
+<main>
+<aside>
+<fieldset><legend>1. Profil sekolah & guru</legend>
+<label>Nama sekolah</label><input id="sek" value="SD Negeri 3 Sungai Danau">
+<div class="row"><div><label>Desa</label><input id="desa" value="Sungai Danau"></div><div><label>Kecamatan</label><input id="kec" value="Satui"></div></div>
+<label>Nama guru (beserta gelar)</label><input id="guru" value="Muhammad Raydinor Rahman, S.Pd.">
+<label>Jabatan / rombel</label><input id="jab" value="Wali Kelas VI D">
+<label>NIP guru (dengan label)</label><input id="nip" value="NIPPPK. 19980725 202421 1 014">
+<label>Nama kepala sekolah</label><input id="kep" value="Patmasari, S.Pd.">
+<label>NIP kepala sekolah</label><input id="nipk" value="NIP. 19680104 200701 2 026">
+<div class="row"><div><label>Tempat TTD</label><input id="tmp" value="Sungai Danau"></div><div><label>Tanggal</label><input id="tgl" type="date"></div></div>
+<button class="s" onclick="saveP()">Simpan sebagai profil</button><button class="s" onclick="loadP()">Muat profil</button></fieldset>
+
+<fieldset><legend>2. Kelas, mapel, materi</legend>
+<div class="row"><div><label>Kelas</label><select id="kls" onchange="$('tp').dataset.m='';fillMapel();loadCP()"></select></div>
+<div><label>Mata pelajaran</label><select id="mp" onchange="$('tp').dataset.m='';loadCP()"></select></div></div>
+<div class="row"><div><label>Semester</label><select id="sem"><option>Ganjil</option><option>Genap</option></select></div></div><div class="note">CP SK BSKAP 046/2025 berlaku per fase, tidak dibagi per semester. Maka semester hanya tercetak di dokumen; pilih elemen/bagian CP dan isi materi sesuai ATP semester ini, TP mengikuti.</div><label>Materi / topik</label><input id="mat" value="Tata Surya" oninput="autoTP()">
+<div class="row"><div><label>Pertemuan</label><input id="prt" type="number" min="1" value="1"></div><div><label>JP/pertemuan</label><input id="jp" type="number" min="1" value="2"></div><div><label>Menit/JP</label><input id="mnt" type="number" min="1" value="35"></div></div>
+<label>Jumlah murid</label><input id="jm" type="number" min="1" value="26">
+<label>Judul dokumen</label><select id="jd"><option>PERENCANAAN PEMBELAJARAN MENDALAM</option><option>RENCANA PELAKSANAAN PEMBELAJARAN</option><option>MODUL AJAR</option></select>
+<label>Ukuran kertas</label><select id="kts"><option value="A4">A4</option><option value="F4">F4 (8,5 x 14 in)</option><option value="Letter">Letter</option></select>
+<label>Kondisi sekolah</label><div class="chk" id="kond"></div><div class="chk"><label><input type="checkbox" id="pp" checked>Pendahuluan & Penutup rinci</label><label><input type="checkbox" id="cpt" checked>CP cetak: hanya bagian sesuai materi</label><label><input type="checkbox" id="lmp">Lampiran rubrik sikap</label></div></fieldset>
+
+<fieldset><legend>3. CP & TP</legend>
+<label>Capaian Pembelajaran: pilih elemen, lalu sunting bila perlu</label><div class="chk" id="elm"></div><textarea id="cp" rows="4"></textarea>
+<div class="note" id="cpn"></div>
+<button class="s" onclick="ambilCP()">Ambil CP dari situs resmi</button><label style="display:inline-block">atau unggah PDF CP: <input type="file" id="cpf" accept=".pdf" onchange="fromFile(this.files[0])"></label>
+<div class="note" id="cps"></div>
+<label>Tujuan Pembelajaran (satu per baris)</label><textarea id="tp" rows="6"></textarea><div class="note" id="tpn"></div>
+<button class="s" onclick="draftTP()">Buat ulang TP dari CP</button></fieldset>
+
+<fieldset><legend>4. Murid, dimensi, pedagogi</legend>
+<label>Karakteristik murid</label><textarea id="kar" rows="3"></textarea>
+<label>Dimensi Profil Lulusan</label><div class="chk" id="dim"></div>
+<label>Lintas disiplin (satu per baris)</label><textarea id="lin" rows="4"></textarea>
+<label>Model pembelajaran</label><select id="mod"><option>Otomatis</option><option>Problem Based Learning</option><option>Project Based Learning</option><option>Inkuiri/Discovery</option><option>Station Rotation</option><option>Kooperatif tipe Jigsaw</option><option>Kontekstual</option></select></fieldset>
+<button onclick="gen(true)">Susun Modul</button><button onclick="doc()">Unduh Word (.doc)</button><button onclick="pdf()">Cetak / Simpan PDF</button>
+<p class="note">Semua data tersimpan hanya di perangkat Anda. Pratinjau dapat diedit langsung (klik teks di lembar).</p>
+</aside>
+<section><div class="warn np" id="wr"></div><div id="wrap"><div id="paper" contenteditable="true"></div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const RM=['I','II','III','IV','V','VI'],FS=['A','A','B','B','C','C'];
+const CPDB={"Pendidikan Agama Islam dan Budi Pekerti": {"A": [["Al-Qur’an Hadis", "Memahami huruf hijaiah berharakat, huruf hijaiah bersambung, Surah al-Fātiḥah, beberapa surah pendek Al-Qur’an, dan hadis tentang kebersihan."], ["Akidah", "Memahami rukun iman, iman kepada Allah Swt., beberapa asmaulhusna, dan iman kepada malaikat."], ["Akhlak", "Memahami akhlak terhadap Allah Swt. dengan menyucikan dan memuji-Nya dan akhlak terhadap diri sendiri."], ["Fikih", "Memahami rukun Islam, syahadatain, tata cara bersuci, salat fardu, azan, ikamah, zikir, dan berdoa setelah salat."], ["Sejarah Peradaban Islam", "Memahami kisah beberapa nabi dan rasul."]], "B": [["Al-Qur’an Hadis", "Memahami beberapa surah pendek, ayat Al-Qur’an dan hadis tentang kewajiban salat dan menjaga hubungan baik dengan sesama."], ["Akidah", "Memahami sifat-sifat Allah Swt., beberapa asmaulhusna, iman kepada kitab-kitab Allah Swt. dan rasul-rasul Allah Swt."], ["Akhlak", "Memahami akhlak terhadap Allah Swt. dengan berbaik sangka kepada-Nya, akhlak terhadap orang tua, keluarga, dan pendidik."], ["Fikih", "Memahami puasa, salat jumat dan salat sunah, balig dan tanggung jawab yang menyertainya (taklīf)."], ["Sejarah Peradaban Islam", "Memahami kisah Nabi Muhammad saw. sebelum dan sesudah menjadi rasul periode Makkah."]], "C": [["Al-Qur’an Hadis", "Memahami beberapa surah pendek dan ayat Al-Qur’an serta hadis tentang keragaman."], ["Akidah", "Memahami beberapa asmaulhusna, iman kepada hari akhir, qadāʾ dan qadr."], ["Akhlak", "Memahami akhlak terhadap Allah Swt. dengan berdoa dan bertawakal kepada-Nya, akhlak terhadap teman, tetangga, non muslim, hewan, dan tumbuhan."], ["Fikih", "Memahami puasa sunah, zakat, infak, sedekah, hadiah, makanan dan minuman yang halal dan haram."], ["Sejarah Peradaban Islam", "Memahami kisah Nabi Muhammad saw. periode Madinah dan khulafaurasyidin."]]}, "Pendidikan Agama Kristen dan Budi Pekerti": {"A": [["Allah Berkarya", "1.1.1. Subelemen Allah Pencipta Memahami Allah menciptakan dirinya sebagai pribadi yang istimewa dan membangun interaksi dengan lingkungan terdekat. 1.1.2. Subelemen Allah Pemelihara Memahami pemeliharaan Allah pada dirinya melalui kehadiran keluarga. 1.1.3. Subelemen Allah Penyelamat - 1.1.4. Subelemen Allah Pembaru"], ["Manusia dan Nilai- nilai Kristiani", "1.2.1. Subelemen Hakikat Manusia Memahami diri sebagai pribadi yang bertumbuh dan berkembang. 1.2.2. Subelemen Nilai-nilai Kristiani Memahami makna kebaikan, ramah dan sopan di rumah dan di sekolah."], ["Gereja dan Masyarakat Majemuk", "1.3.1. Subelemen Tugas Panggilan Gereja Memahami keberadaan gereja sebagai wadah berkumpul dan beribadah serta kewajiban berdoa dan memuji Tuhan. 1.3.2. Subelemen Masyarakat Majemuk Memahami keragaman suku bangsa sebagai anugerah Allah."], ["Alam dan Lingkungan Hidup", "1.4.1. Subelemen Alam Ciptaan Allah Memahami alam dan lingkungan hidup sebagai ciptaan Allah. 1.4.2. Subelemen Tanggung Jawab Manusia Terhadap Alam Memahami tugas memelihara alam dan lingkungan hidup di rumah dan di sekolah."]], "B": [["Allah Berkarya", "2.1.1. Subelemen Allah Pencipta Memahami Allah menciptakan flora dan fauna, serta manusia (perempuan dan laki-laki). 2.1.2. Subelemen Allah Pemelihara Memahami pemeliharaan Allah pada dirinya dan melalui kehadiran orang- orang di sekitarnya. 2.1.3. Subelemen Allah Penyelamat Memahami Allah sebagai penyelamat. 2.1.4. Subelemen Allah Pembaru Mengenal Allah pembaru"], ["Manusia dan Nilai- nilai Kristiani", "2.2.1. Subelemen Hakikat Manusia Memahami diri sebagai makhluk individu dan sosial yang dapat bergaul dan bekerja sama dengan teman, saudara, dan orang tua. 2.2.2. Subelemen Nilai-nilai Kristiani Memahami sikap disiplin di rumah dan di sekolah."], ["Gereja dan Masyarakat Majemuk", "2.3.1. Subelemen Tugas Panggilan Gereja Memahami tugas panggilan gereja untuk bersekutu, bersaksi, dan melayani. 2.3.2. Subelemen Masyarakat Majemuk Memahami keragaman budaya dan agama sebagai anugerah Allah."], ["Alam dan Lingkungan Hidup", "2.4.1. Subelemen Alam Ciptaan Allah Memahami Allah hadir dalam berbagai fenomena alam. 2.4.2. Subelemen Tanggung Jawab Manusia Terhadap Alam Memahami upaya memelihara alam dan lingkungan sekitarnya."]], "C": [["Allah Berkarya", "3.1.1. Subelemen Allah Pencipta Memahami Allah Pencipta berkarya melalui keluarga, sekolah, dan masyarakat. 3.1.2. Subelemen Allah Pemelihara Memahami Allah memelihara seluruh umat manusia termasuk mereka yang berkebutuhan khusus. 3.1.3. Subelemen Allah Penyelamat Memahami Allah menyelamatkan manusia melalui Yesus Kristus. 3.1.4. Subelemen Allah Pembaru Memahami Allah membarui hidup Manusia."], ["Manusia dan Nilai- nilai Kristiani", "3.2.1. Subelemen Hakikat Manusia Memahami bahwa manusia adalah makhluk terbatas. 3.2.2. Subelemen Nilai-nilai Kristiani Memahami buah Roh dalam interaksi antarsesama."], ["Gereja dan Masyarakat Majemuk", "3.3.1. Subelemen Tugas Panggilan Gereja Memahami pelayanan terhadap sesama sebagai tanggung jawab orang beriman dalam kehidupan. 3.3.2. Subelemen Masyarakat Majemuk Memahami hidup rukun dan toleransi dalam masyarakat majemuk."], ["Alam dan Lingkungan Hidup", "3.4.1. Subelemen Alam Ciptaan Allah Memahami Allah hadir melalui alam ciptaan. 3.4.2. Subelemen Tanggung Jawab Manusia Terhadap Alam Memahami tanggung jawab orang beriman dalam memelihara alam dan lingkungan hidup."]]}, "Pendidikan Agama Katolik dan Budi Pekerti": {"A": [["Pribadi Peserta Didik", "Memahami dirinya sebagai pribadi yang dicintai Tuhan, memiliki anggota tubuh yang berguna, memahami cara merawat tubuhnya; memahami teman-teman, lingkungan rumah dan satuan pendidikan sebagai tempat mengembangkan potensi diri."], ["Yesus Kristus", "Memahami bahwa Tuhan menciptakan langit, bumi, dan seluruh isinya; memahami tokoh-tokoh iman di dalam Perjanjian Lama (Nuh, Abraham, Ishak, dan Yakub); memahami kisah kelahiran Tuhan Yesus, kisah tiga orang Majus, masa kanak-kanak Yesus di Nazaret, Yesus dipersembahkan di Bait Allah, dan berada di Bait Allah pada umur 12 tahun."], ["Gereja", "Memahami imannya dengan cara membuat tanda salib, berdoa Bapa Kami, Salam Maria, dan Kemuliaan; memahami iman dengan melaksanakan perintah Allah, dan membiasakan diri dengan berdoa pujian, syukur dan permohonan."], ["Masyarakat", "Memahami lingkungan keluarga, dan teman-teman, memiliki kebiasaan bekerja sama dengan anggota keluarga dan teman-teman; memahami iman di tengah masyarakat melalui kebiasaan hidup rukun dengan tetangga dan bergotong royong merawat lingkungan."]], "B": [["Pribadi Peserta Didik", "Memahami dirinya sebagai pribadi yang tumbuh dan berkembang, mewujudkan iman dengan cara melakukan perbuatan baik; memahami diri sebagai pribadi yang unik, bersyukur dan bersedia mengembangkan keunikan diri bersama orang lain dan lingkungan sekitar."], ["Yesus Kristus", "Memahami karya keselamatan Allah melalui tokoh-tokoh Yusuf, Musa, dan Yosua; memahami Sepuluh Perintah Allah sebagai pedoman hidup; memahami bangsa Israel memasuki tanah terjanji, Allah memberkati pemimpin Israel (Samuel, Saul, dan Daud); memahami Yesus sebagai pemenuhan janji Allah yang mewartakan Kerajaan Allah melalui perkataan, perbuatan, dan mukjizat"], ["Gereja", "Murid memahami sakramen baptis, sakramen ekaristi, dan sakramen tobat; mengungkapkan rasa syukur dalam doa pribadi dan doa bersama, mewujudkan makna doa melalui sikap dan tindakan dalam kehidupan sehari-hari."], ["Masyarakat", "Mewujudkan imannya di tengah masyarakat melalui kebiasaan menghormati pemimpin masyarakat, menghargai tradisi masyarakat, melestarikan lingkungan alam; mewujudkan rasa hormat terhadap orang tua, menghormati hidup pribadi, menghormati milik orang lain."]], "C": [["Pribadi Peserta Didik", "Memahami diri sebagai perempuan atau laki-laki sebagai citra Allah yang sederajat dan saling melengkapi; memahami hak dan kewajiban dirinya sebagai warga negara dan bangga sebagai bangsa Indonesia; memahami diri sebagai warga dunia."], ["Yesus Kristus", "Memahami perjuangan tokoh-tokoh kitab suci: Daud sebagai pemimpin yang tangguh; Salomo yang bijaksana, dan Ester perempuan pemberani, serta tokoh Maria dan Elisabet yang setia dan berserah kepada Allah; meneladani Yesus yang taat kepada Allah; mengajarkan pengampunan, memanggil orang berdosa; menderita, wafat, dan bangkit; mengutus Roh Kudus untuk menguatkan para rasul, dan orang yang beriman kepada-Nya; memahami perjuangan Nabi Elia yang menobatkan bangsa Israel; Nabi Amos sebagai pejuang keadilan; dan Nabi Yesaya yang me-nubuat-kan kedatangan Juru Selamat; memahami Yesus yang mewartakan kerajaan Allah dengan perkataan dan perbuatan."], ["Gereja", "Mewujudkan iman dalam kehidupan sehari-hari, melibatkan diri dalam kehidupan menggereja, sebagai wujud kehidupan bersama yang dijiwai oleh Roh Kudus; memahami gereja yang satu, kudus, katolik, dan apostolik; persekutuan para kudus; pengampunan dosa, kebangkitan badan dan kehidupan kekal."], ["Masyarakat", "Memahami pentingnya terlibat aktif dalam pelestarian lingkungan, bersikap jujur, bertindak menurut hati nurani, menegakkan keadilan dalam hidup sehari-hari sebagai orang beriman kristiani, melakukan dialog antar umat beragama."]]}, "Pendidikan Agama Hindu dan Budi Pekerti": {"A": [["Kitab Suci Weda", "Memahami kitab Ramayana dan Mahabharata."], ["Sraddha dan Bhakti", "Memahami Hyang Widhi Wasa sebagai pencipta dan sumber hidup."], ["Susila", "Memahami Subha dan Asubha Karma, serta Tri Kaya Parisudha."], ["Acara", "Memahami Dainika Upasana dan sarana persembahyangan."], ["Sejarah Agama Hindu", "Memahami tokoh-tokoh kerajaan Hindu di Indonesia."]], "B": [["Kitab Suci Weda", "Memahami kitab Purana."], ["Sraddha dan Bhakti", "Memahami Hyang Widhi Wasa sebagai Tri Murti dan Cadu Sakti."], ["Susila", "Memahami Tri Parartha dan Catur Paramitha."], ["Acara", "Memahami Hari Suci dan Tempat Suci agama Hindu sesuai kearifan lokal."], ["Sejarah Agama Hindu", "Memahami tokoh-tokoh kerajaan Hindu di Indonesia."]], "C": [["Kitab Suci Weda", "Memahami Weda Sruti dan Weda Smerti."], ["Sraddha dan Bhakti", "Memahami Bhuana Agung dan Bhuana Alit."], ["Susila", "Memahami ajaran Catur Guru dan Catur Asrama."], ["Acara", "Memahami Panca Yadnya dan Manggalaning Yadnya."], ["Sejarah Agama Hindu", "Memahami Sejarah Perkembangan Agama Hindu di Indonesia."]]}, "Pendidikan Agama Buddha dan Budi Pekerti": {"A": [["Sejarah", "Memahami identitas diri dan keluarganya, serta memiliki keterbukaan untuk menghargai perbedaan identitas dan budaya teman-temannya di lingkungan rumah, sekolah, dan rumah ibadah. murid mengamalkan sifat-sifat kehidupan para Bodhisattva, para Buddha, siswa Buddha atau tokoh Buddhis inspiratif dalam menyayangi diri sendiri dengan menjaga kesehatan fisik dan batin, membiasakan diri untuk bersikap hormat dan menjaga ucapan di lingkungannya sesuai kisah Jataka."], ["Ritual", "Memahami identitas agama Buddha dan kepercayaan lainnya dalam suatu kelompok dengan anggota yang beragam identitas agama dan kepercayaan. murid memahami simbol-simbol keagamaan Buddha, agama dan kepercayaan lain di lingkungan rumah dan sekolahnya."], ["Etika", "Mengamalkan aturan dan sopan santun di lingkungan rumah, sekolah, dan rumah ibadah. murid memahami pergaulan untuk mempertahankan hidup dalam hubungannya dengan orang lain. murid memahami musyawarah sederhana untuk mufakat di lingkungan sekolahnya berlandaskan nilai-nilai empat sifat luhur, hukum karma dan Pancasila dasar negara berdasarkan pembelajaran ramah anak serta mencerminkan kehidupan yang moderat."]], "B": [["Sejarah", "Memahami identitas Buddha Sakyamuni, sebagai dasar keyakinan terhadap Agama Buddha. murid memahami budaya dan bahasa dalam agama Buddha serta memiliki keterbukaan untuk menghargai perbedaan identitas dan budaya orang lain di lingkungan tempat tinggalnya. murid meneladan Buddha Sakyamuni dalam menghargai sesama manusia, menyelesaikan masalah pergaulan di lingkungan terdekatnya, lingkungan sekolah dan rumah ibadah."], ["Ritual", "Memahami doa Buddhis dalam kegiatan sehari-hari berdasarkan keyakinan kepada Ketuhanan Yang Maha Esa dan Triratna. murid menghargai identitas masing-masing aliran atau tradisi dalam agama Buddha dan bersatu dalam perbedaan."], ["Etika", "Mengamalkan nilai-nilai Pancasila Buddhis berlandaskan pada nilai-nilai Hukum Sebab Akibat yang Saling Bergantungan dalam melaksanakan aturan dan sopan santun; murid mengamalkan kesempurnaan (pāramī), sikap tolong menolong antarsesama dalam menyelesaikan masalah sosial, kebersihan, dan kelestarian lingkungan secara musyawarah mufakat di rumah, sekolah, dan rumah ibadah sebagai dasar keyakinan terhadap Agama Buddha, melalui pembelajaran ramah anak serta mencerminkan kehidupan yang moderat."]], "C": [["Sejarah", "Meneladani Buddha Sakyamuni dalam menghadapi hambatan untuk meraih kesuksesan; meneladan kehidupan Buddha Sakyamuni dalam menyelesaikan masalah kehidupan individu dan sosial; murid memahami konsep dasar musyawarah mufakat dalam kehidupan Buddha Sakyamuni."], ["Ritual", "Memahami keragaman upacara puja dan meditasi ketenangan dari berbagai aliran atau tradisi Agama Buddha. murid mengamalkan sikap bersatu dalam perbedaan dengan berperan serta melakukan dialog moderasi beragama."], ["Etika", "Mengamalkan nilai-nilai Buddhadharma, Pancasila Buddhis, dan nilai-nilai Pancasila dasar negara berlandaskan pada nilai-nilai Hukum Sebab Akibat yang Saling Bergantungan. murid memahami hak dan kewajiban, permasalahan dan solusinya di rumah, sekolah, dan rumah ibadah sebagai dasar keyakinan terhadap Agama Buddha, melalui pembelajaran ramah anak serta mencerminkan kehidupan yang moderat."]]}, "Pendidikan Agama Khonghucu dan Budi Pekerti": {"A": [["Sejarah Suci", "Memahami riwayat dan keluarga Nabi Kŏngzĭ (孔 子), kisah keteladanan bakti para tokoh agama Khonghucu (Rújiào 儒教), kisah keteladanan sifat solidaritas sesama sahabat dari tokoh agama Khonghucu."], ["Kitab Suci", "Memahami ayat-ayat suci yang terdapat dalam kitab Bakti (Xiàojīng 孝经), Sìshū (四书) dan Wŭjīng (五经) yang berkaitan dengan kisah anak berbakti dan keteladanan Nabi Kŏngzĭ (孔子)."], ["Keimanan", "Memahami konsep Tiān (天) dalam agama Khonghucu bahwa manusia diciptakan Tiān (天) melalui kedua orang tua dan peran keberadaan leluhur dalam kehidupan manusia serta Nabi Kŏngzĭ (孔子) sebagai genta rohani Tiān (天), Tiān Zhī Mùduó (天之木铎)."], ["Tata Ibadah", "Memahami sikap dalam berdoa dan menghormat, sembahyang kepada Tiān (天), Nabi Kŏngzĭ (孔子), dan leluhur serta perlengkapan sembahyang di altar."], ["Perilaku Jūnzĭ (君子)", "Memahami sikap bakti dan hormat kepada orang tua sebagai wujud hormat kepada Tiān (天), pembiasaan berdoa sebelum maupun sesudah beraktivitas, dan sikap toleransi dengan teman, serta sikap tanggung jawab terhadap kebutuhan diri sendiri."]], "B": [["Sejarah Suci", "Memahami tentang watak sejati (xìng 性) menurut pendapat Mèngzĭ (孟子), sikap teladan dari murid-murid Nabi Kŏngzĭ (孔子), riwayat Nabi Kŏngzĭ (孔子) sebagai genta rohani Tiān (天) (Tiān Zhī Mùduó 天之木铎), tugas suci pengembaraan Nabi Kŏngzĭ (孔子), Zhū Xī (朱熹) sebagai tokoh pembaharuan agama Khonghucu (Rújiào 儒教), keteladanan ibunda Nabi Kŏngzĭ (孔 子), ibunda Mèngzĭ (孟子), ibunda Ōuyáng Xiū (欧 阳修), dan ibunda Yuè Fēi (岳飛)."], ["Kitab Suci", "Memahami tiga kesukaan yang membawa faedah dan tiga kesukaan yang membawa celaka, bagian-bagian kitab suci yang pokok (Sìshū 四书) dan yang mendasari (Wŭjīng 五经), ayat dalam kitab Sìshū (四书) yang berkaitan dengan delapan kebajikan (bādé 八德)."], ["Keimanan", "Memahami makna persembahyangan kepada Tiān (天), Nabi Kŏngzĭ (孔子), para suci (shénmíng 神明) dan leluhur, tanda-tanda khusus menjelang wafat Nabi Kŏngzĭ (孔子), nilai-nilai delapan keimanan (bāchéngzhēnguī 八诚箴规), cita-cita mulia dan semangat belajar Nabi Kŏngzĭ (孔子)."], ["Tata Ibadah", "Memahami peralatan dan perlengkapan sembahyang dan penataannya di altar leluhur, tata cara menancapkan dupa dalam bersembahyang kepada Tiān (天), Nabi Kŏngzĭ (孔 子), para suci (shénmíng 神明) dan leluhur, sikap berdoa (bào xīn bādé 抱心八德), tata cara dan pelaksanaan ibadah di lĭtáng (礼堂)/miào (庙) /klenteng/kelenteng."], ["Perilaku Jūnzĭ (君子)", "Memahami sikap dan perilaku luhur Nabi Kŏngzĭ (孔子), teladan murid-murid Nabi Kŏngzĭ (孔子), menghargai waktu, berhati-hati, saling mengasihi sesama manusia, perilaku sesuai dengan delapan kebajikan (bādé八德), mudah bergaul tanpa membedakan, mau mengakui kesalahan dan memperbaiki diri."]], "C": [["Sejarah Suci", "Memahami wahyu Tiān (天) yang diterima oleh para nabi dan raja suci, tokoh-tokoh Rújiào (儒 教) serta sumbangsih pemikirannya, sejarah perkembangan agama Khonghucu di Indonesia."], ["Kitab Suci", "Memahami ayat-ayat dalam kitab Sìshū (四书) dan Wŭjīng (五经) tentang Nabi Kŏngzĭ (孔子) sebagai Tiān Zhī Mùduó (天之木铎), persaudaraan dalam pergaulan, rasa cinta tanah air, empat pantangan sìwù (四勿), dan yang berhubungan dengan konsep sāncái (三才)."], ["Keimanan", "Memahami bahwa sembahyang adalah pokok dari agama, definisi iman, hukum yīnyáng (阴阳) sebagai dasar hukum alam semesta, konsep Tiga Dasar Kenyataan (sāncái 三才)."], ["Tata Ibadah", "Memahami hari raya/sembahyang kepada Tiān (天), Nabi Kŏngzĭ (孔子), shénmíng (神明), dan leluhur sebagai wujud kesusilaan (lĭ 礼), perlengkapan dan peralatan sembahyang sehingga menumbuhkan keimanan dan kepribadian luhur."], ["Perilaku Jūnzĭ (君子)", "Memahami sikap cinta kasih kepada seluruh makhluk ciptaan Tiān (天), cinta tanah air, hidup tepa salira dan harmonis kepada sesama, bakti kepada Tiāndìrén (天地人), prinsip empat pantangan (sìwù 四勿) dan lima hubungan kemasyarakatan (wŭlún 五伦) dalam keseharian."]]}, "Pendidikan Pancasila": {"A": [["Pancasila", "Mengenal bendera negara, lagu kebangsaan, simbol dan sila-sila Pancasila dalam lambang negara Garuda Pancasila dan simbol Pancasila beserta sila-sila Pancasila; menerapkan nilai-nilai Pancasila di lingkungan keluarga."], ["Undang-Undang Dasar Negara Republik", "Indonesia Tahun 1945 Mengenal aturan di lingkungan keluarga; menunjukkan dan menceritakan sikap mematuhi aturan di lingkungan keluarga."], ["Bhinneka Tunggal Ika", "Mengenal semboyan Bhinneka Tunggal Ika; mengidentifikasi dan menghargai identitas dirinya sesuai dengan jenis kelamin, hobi, bahasa, serta agama dan kepercayaan di lingkungan sekitar."], ["Negara Kesatuan Republik Indonesia", "Mengenal karakteristik lingkungan tempat tinggal dan sekolah, sebagai bagian dari wilayah Negara Kesatuan Republik Indonesia; menceritakan dan mempraktikkan bekerja sama menjaga lingkungan sekitar dalam keberagaman."]], "B": [["Pancasila", "Mengidentifikasi makna sila-sila Pancasila, dan penerapannya dalam kehidupan sehari-hari; mengenal karakter para perumus Pancasila; menunjukkan sikap bangga menjadi anak Indonesia yang memiliki bahasa Indonesia sebagai bahasa persatuan di lingkungan sekitar."], ["Undang-Undang Dasar Negara Republik", "Indonesia Tahun 1945 Mengidentifikasi dan melaksanakan aturan di sekolah dan lingkungan tempat tinggal; mengidentifikasi dan menerapkan hak yang didapat dan kewajiban sebagai anggota keluarga dan sebagai warga sekolah."], ["Bhinneka Tunggal Ika", "Membedakan dan menghargai identitas, keluarga, dan teman-temannya sesuai budaya, suku bangsa, bahasa, agama dan kepercayaannya di lingkungan sekitar."], ["Negara Kesatuan Republik Indonesia", "Mengidentifikasi lingkungan tempat tinggal (RT, RW, desa atau kelurahan, dan kecamatan) sebagai bagian dari wilayah Negara Kesatuan Republik Indonesia; menunjukkan perilaku bekerja sama dalam berbagai bentuk keberagaman suku bangsa, sosial, dan budaya di Indonesia yang terikat persatuan dan kesatuan di lingkungan sekitar."]], "C": [["Pancasila", "Memahami kronologi sejarah kelahiran Pancasila; meneladani sikap para perumus Pancasila dan menerapkan di lingkungan masyarakat; menghubungkan sila-sila dalam Pancasila sebagai suatu kesatuan yang utuh; menguraikan makna nilai-nilai Pancasila sebagai dasar negara, dan pandangan hidup bangsa."], ["Undang-Undang Dasar Negara Republik", "Indonesia Tahun 1945 Mengimplementasikan bentuk-bentuk norma, hak, dan kewajiban dalam kedudukannya sebagai warga negara; mengenal Pembukaan Undang-Undang Dasar Negara Republik Indonesia tahun 1945; mempraktikkan musyawarah untuk membuat kesepakatan dan aturan bersama, serta menerapkannya dalam lingkungan keluarga dan sekolah."], ["Bhinneka Tunggal Ika", "Menyajikan hasil identifikasi sikap menghormati, menjaga, dan melestarikan keberagaman budaya sesuai semboyan dalam bingkai Bhinneka Tunggal Ika di lingkungan sekitar."], ["Negara Kesatuan Republik Indonesia", "Mengenal wilayahnya dalam konteks kabupaten/kota, dan provinsi sebagai bagian dari wilayah Negara Kesatuan Republik Indonesia; menunjukkan perilaku gotong royong untuk menjaga persatuan di lingkungan sekolah dan sekitar sebagai wujud bela negara."]]}, "Bahasa Indonesia": {"A": [["Menyimak", "Memahami informasi dari teks nonsastra berbentuk teks aural (teks yang dibacakan dan/atau didengarkan) berupa percakapan yang berkaitan dengan diri, keluarga, dan/atau lingkungan sekitar; dan memahami pesan teks sastra berbentuk teks aural."], ["Membaca dan Memirsa", "Membaca kata-kata sederhana dengan fasih dari bacaan dan/atau tayangan yang dipirsa tentang diri, keluarga, kesehatan, dan/atau lingkungan sekitar; dan memahami isi bacaan dan/atau tayangan yang dipirsa tentang diri, keluarga, kesehatan, dan/atau lingkungan sekitar."], ["Berbicara dan Mempresentasikan", "Merespons dengan bertanya tentang sesuatu, menjawab, dan menanggapi komentar orang lain (teman, pendidik, dan/atau orang dewasa) dengan baik dan santun dalam suatu percakapan tentang diri, keluarga, kesehatan, dan/atau lingkungan sekitar; mengungkapkan perasaan dan gagasan secara lisan dengan atau tanpa bantuan gambar; dan menceritakan kembali isi berbagai tipe teks yang dibaca, dipirsa, atau didengar tentang diri, keluarga, kesehatan, dan/atau lingkungan sekitar."], ["Menulis", "Menulis permulaan dengan benar di atas kertas dan/atau melalui media digital; mengembangkan tulisan tangan yang semakin baik; dan menulis berbagai tipe teks sederhana tentang diri, keluarga, dan/atau lingkungan sekitar dengan beberapa kalimat sederhana."]], "B": [["Menyimak", "Memahami ide pokok suatu informasi dari teks nonsastra berbentuk teks aural (teks yang dibacakan dan/atau didengarkan); dan memahami isi teks sastra berbentuk teks aural."], ["Membaca dan Memirsa", "Membaca kata-kata baru dengan fasih dari bacaan dan/atau tayangan yang dipirsa; dan memahami ide pokok, ide pendukung, pesan, dan informasi dalam teks sastra dan nonsastra berbentuk cetak dan/atau elektronik."], ["Berbicara dan Mempresentasikan", "Menyajikan pendapat dengan pilihan kata dan sikap tubuh/gestur yang sesuai, menggunakan volume dan intonasi yang tepat sesuai konteks; menanggapi diskusi sesuai tata cara; dan menceritakan kembali isi dan/atau informasi dari berbagai tipe teks yang dibaca, dipirsa, atau didengar."], ["Menulis", "Menulis berbagai tipe teks sederhana dengan rangkaian kalimat yang beragam; dan menggunakan kaidah kebahasaan dan kosakata baru yang memiliki makna denotatif untuk menulis teks sesuai dengan konteks."]], "C": [["Menyimak", "Menganalisis informasi dari teks nonsastra berbentuk teks aural (teks yang dibacakan dan/atau didengarkan; dan menganalisis isi teks sastra berbentuk teks aural."], ["Membaca dan Memirsa", "Membaca kata-kata dengan berbagai pola kombinasi huruf dengan fasih dari bacaan dan/atau tayangan yang dipirsa; dan menganalisis informasi serta nilai-nilai dalam teks sastra dan nonsastra berwujud teks visual dan/atau audiovisual."], ["Berbicara dan Mempresentasikan", "Mempresentasikan gagasan dari berbagai tipe teks dengan efektif dan santun; dan menyampaikan perasaan berdasarkan fakta, imajinasi (dari diri sendiri dan orang lain) secara indah dan menarik dalam bentuk teks sastra dengan penggunaan kosakata secara kreatif."], ["Menulis", "Menulis berbagai tipe teks sederhana berdasarkan gagasan, hasil pengamatan, pengalaman, dan/atau imajinasi dengan rangkaian kalimat kompleks secara kreatif, menarik, dan/atau indah; dan menggunakan kaidah kebahasaan dan kosakata baru yang memiliki makna denotatif dan konotatif."]]}, "Matematika": {"A": [["Bilangan", "Menunjukkan pemahaman dan memiliki intuisi bilangan (number sense) pada bilangan cacah sampai 100; membaca, menulis, menentukan nilai tempat, membandingkan, mengurutkan, serta melakukan komposisi (menyusun) dan dekomposisi (mengurai) bilangan; melakukan operasi penjumlahan dan pengurangan menggunakan benda-benda konkret yang banyaknya sampai 20; dan menunjukkan pemahaman pecahan sebagai bagian dari keseluruhan melalui konteks membagi sebuah benda atau kumpulan benda sama banyak (pecahan yang diperkenalkan adalah setengah dan seperempat)."], ["Aljabar", "Menunjukan pemahaman makna simbol matematika \"=\" dalam suatu kalimat matematika yang terkait dengan penjumlahan dan pengurangan bilangan cacah sampai 20 menggunakan gambar. Contoh:\n[Dokumen asli memuat gambar/ilustrasi contoh pada bagian ini; tidak ikut terekstrak sebagai teks.]\nMurid dapat mengenali, meniru, dan melanjutkan pola bukan bilangan (misalnya, gambar, warna, bunyi/suara)."], ["Pengukuran", "Membandingkan panjang dan berat benda secara langsung, dan membandingkan durasi waktu; mengukur dan mengestimasi panjang dan berat benda menggunakan satuan tidak baku."], ["Geometri", "Mengenal berbagai bangun datar (segitiga, segiempat, segi banyak, lingkaran) dan bangun ruang (balok, kubus, kerucut, dan bola); melakukan komposisi (penyusunan) dan dekomposisi (penguraian) suatu bangun datar (segitiga, segiempat, dan segi banyak); dan menentukan posisi benda terhadap benda lain (kanan, kiri, depan belakang, bawah, atas)."], ["Analisis Data dan Peluang", "Mengurutkan, menyortir, mengelompokkan, membandingkan, dan menyajikan data dari banyak benda dengan menggunakan turus dan piktogram paling banyak 4 kategori."]], "B": [["Bilangan", "Memiliki pemahaman dan intuisi bilangan (number sense) pada bilangan cacah sampai 10.000; membaca, menulis, membandingkan, dan mengurutkan bilangan; menentukan dan menggunakan nilai tempat; melakukan komposisi dan dekomposisi bilangan cacah sampai 10.000.\nMurid dapat melakukan dan menyelesaikan masalah operasi bilangan penjumlahan dan pengurangan bilangan cacah sampai 1.000; melakukan dan menyelesaikan masalah operasi perkalian dan pembagian bilangan cacah sampai 100 dengan bantuan benda konkret, gambar dan simbol; mengenal kelipatan dan faktor.\nMurid dapat melakukan perbandingan dan pengurutan pecahan dengan pembilang satu dan antar pecahan dengan penyebut yang sama; mengenal dan dapat menerapkan pecahan senilai, memiliki intuisi pecahan dan desimal, serta dapat menentukan pecahan sebagai desimal dan persen."], ["Aljabar", "Menemukan nilai yang tidak diketahui dalam kalimat matematika yang melibatkan penjumlahan dan pengurangan pada bilangan cacah sampai 100, dengan menggunakan sifat-sifat bilangan dan operasinya.\nMurid dapat mengidentifikasi, meniru, dan mengembangkan pola gambar atau objek sederhana dan pola bilangan membesar dan mengecil yang dapat melibatkan penjumlahan dan pengurangan pada bilangan cacah sampai 100."], ["Pengukuran", "Mengukur panjang dan berat benda menggunakan satuan baku; menentukan hubungan antar-satuan baku panjang (cm, m) dan antar-satuan berat (g, kg); serta mengukur dan mengestimasi luas dan volume menggunakan satuan tidak baku dan satuan baku berupa bilangan cacah."], ["Geometri", "Mendeskripsikan ciri berbagai bentuk bangun datar (segiempat, segitiga, segi banyak); menyusun (komposisi) dan mengurai (dekomposisi) berbagai bangun datar dengan lebih dari satu cara jika memungkinkan."], ["Analisis Data dan Peluang", "Mengurutkan, membandingkan, menyajikan, menganalisis dan menginterpretasi data dalam bentuk tabel, diagram gambar, piktogram, dan diagram batang (skala satu satuan)."]], "C": [["Bilangan", "Menunjukkan pemahaman dan intuisi bilangan (number sense) pada bilangan cacah sampai 1.000.000; membaca, menulis, menentukan nilai tempat, membandingkan, mengurutkan, melakukan komposisi dan dekomposisi bilangan; menyelesaikan masalah yang berkaitan dengan uang; melakukan operasi penjumlahan, pengurangan, perkalian, dan pembagian bilangan cacah sampai 100.000; serta menyelesaikan masalah yang berkaitan dengan KPK dan FPB.\nMurid dapat membandingkan dan mengurutkan berbagai pecahan termasuk pecahan campuran, melakukan operasi penjumlahan dan pengurangan pecahan, serta melakukan operasi perkalian dan pembagian pecahan dengan bilangan asli; mengubah pecahan menjadi berbagai bentuk pecahan lain, serta membandingkan dan mengurutkan bilangan desimal (satu angka di belakang koma)."], ["Aljabar", "Menemukan nilai yang belum diketahui dalam kalimat matematika yang melibatkan penjumlahan, pengurangan, perkalian, dan pembagian pada bilangan cacah sampai 1000 dengan menggunakan sifat-sifat bilangan dan operasinya.\nMurid dapat mengidentifikasi, meniru, dan mengembangkan pola bilangan membesar dan mengecil yang melibatkan perkalian dan pembagian; bernalar secara proporsional untuk menyelesaikan masalah sehari-hari dengan rasio satuan; menggunakan operasi perkalian dan pembagian dalam menyelesaikan masalah sehari- hari yang terkait dengan proporsi."], ["Pengukuran", "Menentukan keliling dan luas berbagai bentuk bangun datar (segitiga, segiempat, dan segi banyak) serta gabungannya; menghitung durasi waktu dan mengukur besar sudut pada bangun datar atau yang dibentuk dari dua garis berpotongan."], ["Geometri", "Mengkonstruksi dan mengurai bangun ruang (kubus, balok, dan gabungannya) dan mengenali visualisasi spasial (bagian depan, atas, dan samping); membandingkan karakteristik antar bangun datar dan antar bangun ruang; serta menentukan lokasi pada peta yang menggunakan sistem berpetak."], ["Analisis Data dan Peluang", "Mengurutkan, membandingkan, menyajikan, dan menganalisis data banyak benda dan data hasil pengukuran dalam bentuk gambar, piktogram, diagram batang, dan tabel frekuensi untuk mendapatkan informasi; menentukan kejadian dengan kemungkinan yang lebih besar atau lebih kecil dalam suatu percobaan acak."]]}, "Bahasa Inggris": {"B": [["Menyimak - Berbicara (Listening - Speaking)", "Memahami dan merespon teks lisan atau teks multimodal sederhana tentang kehidupan sehari-hari baik secara verbal atau non-verbal sesuai konteks. (understand and respond to simple oral or multimodal texts about everyday life verbally or non-verbally in line with its context)"], ["Membaca - Memirsa (Reading - Viewing)", "Memahami teks tulis pendek sederhana atau teks multimodal tentang kehidupan sehari-hari dan meresponsnya secara verbal atau non-verbal sesuai konteks. (Understand simple short texts or multimodal texts about everyday life and respond to them verbally or non-verbally in line with its context)"], ["Menulis - Mempresentasikan (Writing - Presenting)", "Mengomunikasikan gagasan tentang topik sehari-hari dalam teks tulis pendek atau teks multimodal sesuai konteks. (Communicate their ideas on everyday life topics in simple written or multimodal texts in line with its context)"]], "C": [["Menyimak - Berbicara (Listening - Writing)", "Memahami alur informasi teks secara keseluruhan dan merespon teks lisan atau teks multimodal sederhana tentang topik sehari-hari secara lisan dengan kalimat pendek dan sederhana sesuai konteks. (Understand the entire flow of information and respond to simple oral or multimodal texts about everyday topics using short and simple sentences verbally in line with its context)"], ["Membaca - Memirsa (Reading - Viewing)", "Memahami alur informasi secara keseluruhan, gagasan utama dan informasi rinci dari beragam teks pendek atau teks multimodal tentang topik sehari-hari dan meresponnya sesuai konteks. (Understand the entire flow of information, main ideas and details from a variety of short texts or multimodal texts about everyday topics and respond in line with its context)"], ["Menulis - Mempresentasikan (Writing - Presenting)", "Mengomunikasikan ide dan pengalamannya melalui berbagai jenis teks tulis sederhana atau teks multimodal tentang topik sehari-hari sesuai konteks. (Communicate their ideas and experiences through various types of simple written texts or multimodal texts about everyday topics in line with its context)\nCatatan: keterangan kelas pada Fase C di atas (\"Kelas III dan IV\") ditulis demikian dalam dokumen sumber; menurut Keputusan Nomor 046/H/KR/2025 Diktum KEEMPAT, Fase C adalah Kelas V–VI."]]}, "IPAS": {"B": [["Pemahaman IPAS", "Menjelaskan bentuk dan fungsi pancaindra; menganalisis siklus hidup makhluk hidup dan upaya pelestariannya; menghasilkan solusi untuk masalah yang berkaitan dengan pelestarian sumber daya alam sebagai upaya mitigasi perubahan iklim; menyimpulkan proses perubahan wujud zat; menjelaskan sumber dan bentuk energi, serta proses perubahan bentuk energi dalam kehidupan sehari-hari; membedakan jenis gaya dan pengaruhnya terhadap arah, gerak, dan bentuk benda; menjelaskan peran, tugas, dan tanggung jawab serta interaksi sosial yang terjadi di sekitar tempat tinggal dan sekolah; mengenali letak kabupaten/kota dan provinsi tempat tinggalnya dengan menggunakan peta konvensional/digital; mengklasifikasikan ragam bentang alam dan keterkaitannya dengan profesi masyarakat, ragam budaya serta upaya untuk melestarikannya; menganalisis sejarah masyarakat di lingkungan tempat tinggal; menjelaskan nilai mata uang dan fungsinya, serta cara mengelola keuangan secara bijak."], ["Keterampilan Proses", "Mampu menerapkan keterampilan proses yang meliputi:\n• Mengamati — Murid mengamati fenomena dan peristiwa secara sederhana dan dapat mencatat hasil pengamatannya.\n• Mempertanyakan dan Memprediksi — Secara mandiri, murid mengajukan pertanyaan tentang hal-hal yang ingin diketahui saat melakukan pengamatan dan membuat prediksi berdasarkan pengetahuan yang dimiliki sebelumnya.\n• Merencanakan dan Melakukan Penyelidikan — Dengan panduan pendidik, murid membuat rencana dan melakukan langkah-langkah operasional untuk menjawab pertanyaan yang diajukan. Murid melakukan observasi menggunakan alat bantu pengukuran sederhana.\n• Memproses, Menganalisis Data dan Informasi — Dengan panduan pendidik, murid mengorganisasikan data dalam bentuk turus dan diagram gambar untuk menyajikan dan mengidentifikasi pola. Murid membandingkan antara hasil pengamatan dengan prediksi dan memberikan penjelasan.\n• Mengevaluasi dan Refleksi — Murid melakukan refleksi terhadap penyelidikan yang sudah dilakukan.\n• Mengomunikasikan Hasil — Murid mengomunikasikan hasil penyelidikan secara lisan dan tertulis dalam berbagai media."]], "C": [["Pemahaman IPAS", "Merefleksikan sistem organ tubuh manusia yang dikaitkan dengan cara menjaga kesehatan tubuhnya; menganalisis hubungan antar komponen biotik dan abiotik, serta pengaruhnya terhadap ekosistem; menjelaskan fenomena gelombang bunyi dan cahaya dalam kehidupan sehari-hari; menghasilkan upaya penghematan energi, serta pemanfaatan sumber energi alternatif dari sumber daya yang ada di sekitarnya sebagai upaya mitigasi perubahan iklim; menjelaskan sistem tata surya, serta kaitannya dengan rotasi dan revolusi bumi; menjelaskan letak dan kondisi geografis negara Indonesia dengan menggunakan peta konvensional/digital; meninjau sejarah perjuangan para pahlawan di lingkungan sekitar tempat tinggalnya; menemukan keragaman budaya nasional dalam konteks kebhinekaan berdasarkan pemahaman terhadap nilai-nilai kearifan lokal yang berlaku di wilayah tempat tinggal; serta menerapkan kegiatan ekonomi masyarakat di lingkungan sekitar."], ["Keterampilan Proses", "Mampu menerapkan keterampilan proses yang meliputi:\n• Mengamati — Murid mengamati fenomena dan peristiwa secara sederhana, mencatat hasil pengamatannya, serta mencari persamaan dan perbedaannya.\n• Mempertanyakan dan Memprediksi — Dengan panduan pendidik, murid mengidentifikasi pertanyaan yang dapat diselidiki secara ilmiah dan membuat prediksinya.\n• Merencanakan dan Melakukan Penyelidikan — Secara mandiri, murid merencanakan dan melakukan langkah-langkah operasional untuk menjawab pertanyaan yang diajukan. Murid melakukan observasi menggunakan alat bantu pengukuran sederhana.\n• Memproses serta Menganalisis Data dan Informasi — Murid mengolah data dalam bentuk tabel dan grafik, serta menjelaskan hasil pengamatan dan pola atau hubungan pada data. Murid membandingkan data dengan prediksi dan memberikan alasan berdasarkan bukti.\n• Mengevaluasi dan Refleksi — Melakukan refleksi dan memberikan saran perbaikan terhadap penyelidikan yang sudah dilakukan.\n• Mengomunikasikan Hasil — Murid mengomunikasikan hasil penyelidikan secara utuh yang ditunjang dengan argumen dalam berbagai media."]]}, "Seni Musik": {"A": [["Mengalami (Experiencing)", "Mengenali unsur-unsur musik (nada dan irama) menggunakan anggota tubuh maupun alat musik."], ["Merefleksikan (Reflecting)", "Melakukan umpan balik mengenai praktik bermain musik diri sendiri atau orang lain menggunakan bahasa sehari-hari."], ["Berpikir dan Bekerja Artistik (Thinking and Working Artistically)", "Menirukan pola irama dan nada menggunakan alat musik ritmis atau melodis; mengenali ragam alat musik dan bunyi yang dihasilkan; mengenali cara memainkan dan membersihkan instrumen/alat musik."], ["Menciptakan (Creating)", "Membuat pola irama menggunakan anggota tubuh atau alat musik ritmis yang tersedia di lingkungan sekitar."], ["Berdampak (Impacting)", "Menunjukkan ekspresi senang dalam kegiatan bermusik."]], "B": [["Mengalami (Experiencing)", "Mengenali nada dan pola irama menggunakan anggota tubuh maupun alat musik."], ["Merefleksikan (Reflecting)", "Melakukan umpan balik mengenai praktik bermusik diri sendiri atau orang lain menggunakan istilah musik."], ["Berpikir dan Bekerja Artistik (Thinking and Working Artistically)", "Menirukan pola irama dan melodi menggunakan alat musik ritmis atau melodis; menyebutkan karakteristik ragam alat musik dan bunyi yang dihasilkan; mengetahui cara memainkan dan merawat alat musik."], ["Menciptakan (Creating)", "Membuat bunyi menggunakan anggota tubuh atau alat musik ritmis dan melodis yang tersedia di lingkungan sekitar."], ["Berdampak (Impacting)", "Menunjukkan minat dalam kegiatan bermusik."]], "C": [["Mengalami (Experiencing)", "Mengenali dan menerapkan unsur-unsur musik (nada, irama dan melodi) menggunakan alat musik ritmis dan melodis serta menunjukkan tingkat kepekaan akan unsur-unsur musik dengan menggunakan alat musik ritmis dan melodis."], ["Merefleksikan (Reflecting)", "Melakukan umpan balik mengenai karya dan kemampuan bermusik diri sendiri atau orang lain menggunakan istilah musik yang tepat."], ["Berpikir dan Bekerja Artistik (Thinking and Working Artistically)", "Mengeksplorasi variasi pola irama, tempo dan melodi dengan alat musik ritmis dan melodis menggunakan notasi musik dan teknik dasar yang telah dipelajari; menemukan alternatif untuk menghasilkan bunyi musik sederhana melalui eksplorasi material yang tersedia di lingkungan sekitar dan menerapkan cara memainkan dan merawat alat musik dengan teknik yang tepat sesuai dengan spesifikasi bahan alat musik."], ["Menciptakan (Creating)", "Membuat dan mengembangkan pola irama menggunakan anggota tubuh atau alat musik ritmis yang tersedia berdasarkan nilai kearifan lokal daerahnya."], ["Berdampak (Impacting)", "Menunjukkan minat dan rasa ingin tahu dalam kegiatan bermusik."]]}, "Seni Rupa": {"A": [["Mengalami (Experiencing)", "Mengenali dan menyebutkan unsur-unsur rupa dalam benda-benda di sekitar/karya seni rupa."], ["Merefleksikan (Reflecting)", "Merefleksikan dan mengapresiasi karya diri sendiri."], ["Berpikir dan Bekerja Artistik (Thinking and Working Artistically)", "Mengenali dan menguji coba alat dan/atau bahan yang dimiliki."], ["Menciptakan (Making/Creating)", "Membuat karya seni rupa berdasarkan pengalaman dan hasil pengamatan terhadap lingkungan sekitar."], ["Berdampak (Impacting)", "Menghasilkan karya seni rupa yang berdampak pada perasaan dirinya."]], "B": [["Mengalami (Experiencing)", "Mengidentifikasi unsur rupa dan prinsip desain dalam benda-benda di sekitar/karya seni rupa."], ["Merefleksikan (Reflecting)", "Merefleksikan dan mengapresiasi karya diri sendiri dan teman sekelas menggunakan kosa kata seni rupa yang sesuai."], ["Berpikir dan Bekerja Artistik (Thinking and Working Artistically)", "Mengenali dan menguji coba alat dan/atau bahan yang dimiliki serta prosedur penggunaannya."], ["Menciptakan (Making/Creating)", "Membuat karya seni rupa berdasarkan pengalaman dan hasil pengamatan terhadap lingkungan sekitar."], ["Berdampak (Impacting)", "Menghasilkan karya seni rupa yang berdampak pada perasaan atau mewakili harapannya."]], "C": [["Mengalami (Experiencing)", "Menjelaskan unsur rupa dan prinsip desain dalam benda-benda di sekitar/karya seni rupa."], ["Merefleksikan (Reflecting)", "Merefleksikan dan mengapresiasi karya diri sendiri dan teman sekelas menggunakan kosa kata seni rupa yang sesuai."], ["Berpikir dan Bekerja Artistik (Thinking and Working Artistically)", "Mengenali dan menguji coba variasi teknik penggunaan alat dan/atau bahan."], ["Menciptakan (Making/Creating)", "Membuat karya seni rupa berdasarkan pengalaman dan/atau hasil pengamatan terhadap lingkungan sekitar melalui pengembangan imajinasi."], ["Berdampak (Impacting)", "Menghasilkan karya seni rupa yang mewakili minatnya."]]}, "Seni Tari": {"A": [["Mengalami (Experiencing)", "Mengenal bentuk tari sebagai media komunikasi serta mengembangkan kesadaran diri dalam bereksplorasi unsur utama tari meliputi gerak, ruang, tenaga, waktu, gerak di tempat dan gerak berpindah."], ["Merefleksikan (Reflecting)", "Mengidentifikasi unsur utama tari meliputi gerak, ruang, tenaga, waktu, gerak di tempat dan gerak berpindah, serta mengemukakan pencapaian diri secara lisan, tulisan, dan kinestetik."], ["Berpikir dan Bekerja Artistik (Thinking and Working Artistically)", "Meragakan hasil gerak berdasarkan etika sebagai penampil dan penonton dengan keyakinan dan percaya diri saat mengekspresikan ide, perasaan kepada penonton atau lingkungan sekitar."], ["Menciptakan (Creating)", "Mengembangkan unsur utama tari (gerak, ruang, waktu, dan tenaga), gerak di tempat, dan gerak berpindah untuk membuat gerak sederhana yang memiliki kesatuan gerak yang indah."], ["Berdampak (Impacting)", "Menerima proses pembelajaran sehingga tumbuh rasa ingin tahu dan dapat menunjukkan antusiasme yang berdampak pada kemampuan diri dalam menyelesaikan aktivitas pembelajaran tari."]], "B": [["Mengalami (Experiencing)", "Mengamati bentuk penyajian tari berdasarkan latar belakang serta mengeksplorasi unsur utama tari sesuai level gerak, dan perubahan arah hadap."], ["Merefleksikan (Reflecting)", "Mengidentifikasi unsur utama tari sesuai level gerak, dan perubahan arah hadap, serta menilai pencapaian diri saat melakukan aktivitas pembelajaran tari."], ["Berpikir dan Bekerja Artistik (Thinking and Working Artistically)", "Meragakan hasil tari dengan bekerja secara kooperatif untuk mengembangkan kemampuan bekerja sama dan saling menghargai demi tercapainya tujuan bersama."], ["Menciptakan (Creating)", "Mengembangkan gerak dengan unsur utama tari, level, dan perubahan arah hadap."], ["Berdampak (Impacting)", "Menerima proses pembelajaran sehingga tumbuh rasa ingin tahu dan dapat menunjukkan usaha yang berdampak pada kemampuan diri dalam menyelesaikan aktivitas pembelajaran tari."]], "C": [["Mengalami (Experiencing)", "Mengamati berbagai bentuk tari tradisi yang dapat digunakan untuk mengekspresikan diri melalui unsur pendukung tari."], ["Merefleksikan (Reflecting)", "Mengidentifikasi unsur pendukung tari dalam tari tradisi serta menghargai hasil pencapaian diri dengan mempertimbangkan pendapat orang lain."], ["Berpikir dan Bekerja Artistik (Thinking and Working Artistically)", "Meragakan hasil rangkaian gerak tari menggunakan unsur pendukung tari dengan menunjukan kerja sama dan berperan aktif dalam kelompok."], ["Menciptakan (Creating)", "Merangkai gerak tari yang berpijak pada tradisi/ kreasi dengan menerapkan desain kelompok."], ["Berdampak (Impacting)", "Menanggapi kejadian-kejadian di lingkungan sekitar melalui tari yang disajikan kepada penonton atau masyarakat sekitar."]]}, "Seni Teater": {"A": [["Mengalami (Experiencing)", "Mengamati, merespons, meniru gerak tubuh dan suara sebagai media untuk mengomunikasikan emosi."], ["Merefleksikan (Reflection)", "Mengenali pengalaman dan emosi selama proses berseni teater serta menceritakan sebuah karya dengan kosakata sehari-hari."], ["Berpikir dan Bekerja Artistik (Thinking and Working Artistically)", "Mengenal jenis-jenis properti/alat bantu yang dapat mendukung cerita/permainan peran."], ["Menciptakan (Creating)", "Mengeksplorasi beragam peran mengenai tokoh di sekitar atau rekaan, dan memainkan sebuah lakon pertunjukan."], ["Berdampak (Impacting)", "Memainkan gerak dan lagu sesuai arahan dari pendidik."]], "B": [["Mengalami (Experiencing)", "Mengenal teknik dasar akting (pemeranan) melalui proses meniru (mimesis), mengenal gerak tubuh, suara/vokal sesuai tokoh/peran atau perilaku objek sekitar."], ["Merefleksikan (Reflection)", "Mengenali lingkungan sekitarnya dan pengalaman dalam bermain teater."], ["Bekerja Secara Artistik (Thinking and Working Artistically)", "Menggunakan properti yang sesuai dengan tokoh yang diperankan."], ["Menciptakan (Creating)", "Mengamati berbagai peran, mengenal tokoh di sekitar, dan memainkan sebuah lakon dalam cerita."], ["Berdampak (Impacting)", "Mengenal bentuk lakon dalam bermain teater."]], "C": [["Mengalami (Experiencing)", "Melakukan permainan peran berkelompok, seperti improvisasi untuk melatih aksi dan reaksi dalam mengelaborasi cerita atau tokoh dan melakukan pengenalan karakter melalui pengamatan kebiasaan tokoh yang diperankan."], ["Merefleksikan (Reflection)", "Menceritakan pendapatnya tentang sebuah cerita sederhana (penokohan, perwatakan)."], ["Berpikir dan Bekerja Artistik (Thinking and Working Artistically)", "Mengidentifikasi properti sederhana berdasarkan cerita yang akan dimainkan."], ["Menciptakan (Creating)", "Mengenal dan memainkan ragam peran dari cerita sederhana berdasarkan hasil pengamatan."], ["Berdampak (Impacting)", "Memerankan lakon secara individu maupun berkelompok berdasarkan minat, pengamatan, dan pengalaman."]]}, "PJOK": {"A": [["Terampil Bergerak", "Mempraktikkan keterampilan gerak fundamental dan menerapkannya dalam berbagai situasi gerak yang berbeda; mengeksplorasi berbagai strategi gerak; dan mengeksplorasi berbagai konsep gerak serta menyimpulkan efektivitasnya."], ["Belajar Melalui Gerak", "Menaati peraturan untuk menumbuhkan fair play di dalam berbagai aktivitas jasmani; menerapkan strategi kolaborasi ketika berpartisipasi dalam aktivitas jasmani."], ["Bergaya Hidup Aktif", "Berpartisipasi di dalam berbagai aktivitas jasmani dan mengidentifikasi manfaatnya."], ["Memilih Hidup yang Menyehatkan", "Mengenali gaya hidup aktif dan sehat; mengenali manfaat komponen makanan bergizi seimbang; serta mengenali situasi dan potensi yang berisiko terhadap kesehatan dan keselamatan serta strategi mencari bantuan kepada orang dewasa terpercaya."]], "B": [["Terampil Bergerak", "Menghaluskan keterampilan gerak fundamental dan menerapkannya dalam situasi gerak yang baru; menyesuaikan strategi gerak untuk mendapatkan capaian keterampilan gerak; dan memperagakan berbagai konsep gerak yang dapat diterapkan dalam rangkaian gerak."], ["Belajar Melalui Gerak", "Menerapkan strategi gerak sederhana dan memecahkan masalah gerak; menerapkan peraturan untuk menumbuhkan fair play di dalam berbagai aktivitas jasmani; dan berpartisipasi secara positif dalam kelompok atau tim di dalam berbagai aktivitas jasmani."], ["Bergaya Hidup Aktif", "Berpartisipasi dalam berbagai aktivitas jasmani dan mengenali faktor-faktor yang menyebabkan aktivitas jasmani menyenangkan."], ["Memilih Hidup yang Menyehatkan", "Mengenali risiko kesehatan akibat gaya hidup dan berbagai aktivitas jasmani untuk pencegahannya; mengidentifikasi pola makan sehat dan bergizi seimbang sesuai rekomendasi kesehatan untuk menunjang aktivitas sehari-hari; dan mempraktikkan penanganan cedera ringan sesuai pemahaman tentang prinsip pertolongan pertama."]], "C": [["Terampil Bergerak", "Menyesuaikan keterampilan gerak melintasi berbagai situasi gerak; mentransfer strategi gerak yang sudah dikuasai ke dalam berbagai situasi gerak yang berbeda; dan menginvestigasi berbagai konsep gerak yang dapat diterapkan untuk meningkatkan capaian keterampilan gerak"], ["Belajar Melalui Gerak", "Menguji efektivitas penerapan strategi gerak dalam berbagai situasi gerak; merancang peraturan alternatif dan modifikasi permainan untuk mendukung fair play dan partisipasi inklusif; dan menjalankan berbagai peran untuk mencapai keberhasilan kelompok atau tim di dalam berbagai aktivitas jasmani."], ["Bergaya Hidup Aktif", "Berpartisipasi dalam aktivitas jasmani dan menjelaskan pengaruh aktivitas jasmani yang teratur terhadap kesehatan; mengidentifikasi rekomendasi aktivitas jasmani serta pencegahan perilaku sedenter."], ["Memilih Hidup yang Menyehatkan", "Mengidentifikasi dan menghubungkan antara gaya hidup, risiko kesehatan, dan aktivitas pencegahannya sesuai rekomendasi otoritas kesehatan; menjelaskan pola makan sehat untuk menunjang aktivitas jasmani berdasarkan informasi kandungan gizi pada makanan; dan mempraktikkan penanganan cedera sedang sesuai pemahaman tentang prinsip pertolongan pertama."]]}, "Koding dan Kecerdasan Artifisial": {"C": [["Berpikir Komputasional", "Memahami permasalahan sederhana dalam kehidupan sehari-hari, menerapkan pemecahan masalah secara sistematis, serta menuliskan instruksi logis dan terstruktur menggunakan sekumpulan kosakata atau simbol."], ["Literasi Digital", "Memahami konsep dasar, manfaat, dan dampak teknologi digital, memahami sistem komputer tingkat pradasar, menerapkan pengamanan informasi pribadi dalam komunikasi daring, memanfaatkan internet, dan memproduksi serta mendiseminasi konten digital dalam bentuk teks dan gambar."], ["Literasi dan Etika Kecerdasan Artifisial", "Memahami konsep KA sederhana, manfaat dan dampak KA pada kehidupan sehari-hari, prinsip bahwa KA dikembangkan untuk meningkatkan kesejahteraan manusia dan tidak boleh merugikan manusia, mengetahui perbedaan manusia dan komputer dalam melakukan penginderaan, dan mengetahui perbedaan antara mesin cerdas dan mesin non-cerdas. Memahami etika dasar penggunaan KA seperti empati dan tidak menyakiti orang lain."], ["Pemanfaatan dan Pengembangan Kecerdasan Artifisial", "Menyimulasikan secara sederhana kerja KA saat mengenali pola, mengklasifikasi benda konkret berdasarkan sifatnya, dan mengetahui bagaimana prediksi sistem KA dipengaruhi input benda konkret."]]}};
+const MP=Object.keys(CPDB).concat(['Muatan Lokal (isi CP manual)']);
+const DIM=['Keimanan dan Ketakwaan terhadap Tuhan YME','Kewargaan','Penalaran Kritis','Kreativitas','Kolaborasi','Kemandirian','Kesehatan','Komunikasi'];
+const IND={'Keimanan dan Ketakwaan terhadap Tuhan YME':'Berdoa dan mensyukuri ciptaan Tuhan','Kewargaan':'Menghargai pendapat dan aturan bersama','Penalaran Kritis':'Mengajukan pertanyaan dan menalar dengan data','Kreativitas':'Menghasilkan karya/ide orisinal','Kolaborasi':'Bekerja sama dan berbagi tugas dalam kelompok','Kemandirian':'Menyelesaikan tugas dengan tanggung jawab sendiri','Kesehatan':'Menjaga kebugaran dan kesejahteraan diri','Komunikasi':'Menyampaikan gagasan dengan jelas'};
+const KOND=['Proyektor','Panel Interaktif Digital (PID)','Laptop/Chromebook','Listrik & internet stabil','Internet terbatas','HP murid tidak diizinkan'];
+const CPS={'VI|IPAS':'Menjelaskan sistem tata surya, serta kaitannya dengan rotasi dan revolusi Bumi.'};
+const TPS={'VI|IPAS|Tata Surya':'Melalui kegiatan belajar di Ruang Murid, murid menyebutkan anggota tata surya dan urutan planet dari Matahari dengan benar.\nMelalui TTS, game interaktif di PID, dan tebak gambar, murid mengidentifikasi nama, pengertian, dan ciri-ciri planet dalam tata surya.\nMelalui kegiatan menempel gambar dan menyampaikan hasil kerja kelompok, murid mampu menyajikan hasil penyelidikan sistem tata surya secara lisan, tertulis atau melalui media visual.'};
+$('kls').innerHTML=RM.map((r,i)=>`<option value="${i}" ${i==5?'selected':''}>Kelas ${r} (Fase ${FS[i]})</option>`).join('');
+$('kond').innerHTML=KOND.map((k,i)=>`<label><input type="checkbox" class="kc" value="${k}" ${i<3?'checked':''}>${k}</label>`).join('');
+$('dim').innerHTML=DIM.map((d,i)=>`<label><input type="checkbox" class="dc" value="${d}" ${[2,4,7].includes(i)?'checked':''}>${d}</label>`).join('');
+function fillMapel(){const f=FS[$('kls').value];$('mp').innerHTML=MP.filter(m=>!CPDB[m]||CPDB[m][f]).map(m=>`<option ${m=='IPAS'?'selected':''}>${m}</option>`).join('')}
+function key(){return RM[$('kls').value]+'|'+$('mp').value}
+function dbf(){return (CPDB[$('mp').value]||{})[FS[$('kls').value]]}
+function buildCP(){const D=dbf();setTimeout(autoTP,0);$('cp').value=[...document.querySelectorAll('.ec:checked')].map(c=>D[c.dataset.i][0]+':\n'+D[c.dataset.i][1]).join('\n\n')}
+document.addEventListener('change',e=>{if(e.target.classList.contains('ec'))buildCP()});
+function loadCP(){updSrc();const D=dbf();$('elm').innerHTML=D?D.map((x,i)=>`<label><input type="checkbox" class="ec" data-i="${i}" ${i==0?'checked':''}>${esc(x[0])}</label>`).join(''):'';const ch=D?null:getC()[fk()],c=D?null:(ch?ch.t:CPS[key()]);if(D)buildCP();else $('cp').value=c||'';$('cpn').textContent=D?'CP diambil dari Keputusan Kepala BSKAP No. 046/H/KR/2025 (berkas yang Anda unggah). Centang elemen yang dipakai; teks tetap bisa disunting.':ch?`CP tersimpan di aplikasi ini (${ch.src}), diperbarui ${ch.d}. Periksa kesesuaian dengan dokumen resmi sebelum mencetak.`:c?'CP diambil dari dokumen acuan. Periksa kesesuaian dengan dokumen resmi Kemendikdasmen (kurikulum.kemendikdasmen.go.id) sebelum mencetak.':'CP belum tersedia di aplikasi ini. Salin dari situs resmi Kemendikdasmen lalu tempel di sini; jangan mengarang CP.';
+ autoTP()}
+
+const B='https://kurikulum.kemdikbud.go.id/file/cp/dasmen/';
+const SRC={'Pendidikan Agama Islam dan Budi Pekerti':B+'1.%20CP%20Pendidikan%20Agama%20Islam%20dan%20Budi%20Pekerti.pdf','Pendidikan Pancasila':B+'7.%20CP%20Pendidikan%20Pancasila.pdf','Bahasa Indonesia':B+'8.%20CP%20Bahasa%20Indonesia.pdf','IPAS':B+'13.%20CP%20IPAS.pdf','PJOK':B+'33.%20CP%20PJOK.pdf'};
+const HOME='https://kurikulum.kemendikdasmen.go.id';
+function srcUrl(){return SRC[$('mp').value]}
+function updSrc(){if(dbf()){$('cps').textContent='Sumber: Keputusan Kepala BSKAP No. 046/H/KR/2025, Capaian Pembelajaran jenjang SD/MI Fase A–C. Periksa kesesuaian dengan dokumen resmi sebelum mencetak.';return}const u=srcUrl();$('cps').innerHTML=u?`Sumber resmi: <a href="${u}" target="_blank" rel="noopener">${decodeURIComponent(u.split('/').pop())}</a> (versi 2022; CP dapat direvisi, mis. SK BSKAP 046/H/KR/2025, cek <a href="${HOME}" target="_blank" rel="noopener">situs resmi</a>).`:`Dokumen CP mapel ini: cari di <a href="${HOME}" target="_blank" rel="noopener">${HOME}</a>, lalu unggah PDF-nya di sini atau tempel teks CP.`}
+async function pdfText(buf){if(!window.pdfjsLib){await new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';e.onload=ok;e.onerror=()=>no(new Error('pdf.js gagal dimuat (perlu internet)'));document.head.appendChild(e)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+ const d=await pdfjsLib.getDocument({data:buf}).promise;let t='';for(let i=1;i<=d.numPages;i++){const c=await(await d.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}return t.replace(/\s+/g,' ')}
+function cutFase(t,f){const re=new RegExp('Pada akhir [Ff]ase '+f+'\\b','g');let m,st=-1;while((m=re.exec(t)))st=m.index;if(st<0)return null;
+ const r=t.slice(st+10).search(/Pada akhir [Ff]ase [D-F]\b|Fase [D-F] \(Umumnya/);return t.slice(st,r>0?st+10+r:st+4000).trim()}
+function getC(){try{return JSON.parse(localStorage.getItem('cpCache'))||{}}catch(e){return{}}}
+function setC(k,v){try{const c=getC();c[k]=v;localStorage.setItem('cpCache',JSON.stringify(c))}catch(e){}}
+function fk(){return FS[$('kls').value]+'|'+$('mp').value}
+$('cp').addEventListener('input',()=>setC(fk(),{t:$('cp').value,src:'manual',d:tglID()}));
+async function procPdf(buf,url){try{const t=await pdfText(buf),n=[];for(const f of ['A','B','C']){const r=cutFase(t,f);if(r){setC(f+'|'+$('mp').value,{t:r,src:'ekstraksi PDF '+(url||'unggahan').split('/').pop(),d:tglID()});n.push(f)}}
+ if(!n.length){$('cpn').textContent='Bagian fase tidak ditemukan otomatis. Salin CP secara manual dari PDF.';return}
+ loadCP();$('cpn').textContent+=' Tersimpan otomatis untuk '+$('mp').value+' Fase '+n.join(', ')+' (cukup unggah sekali).'}catch(e){$('cpn').textContent='Gagal membaca PDF: '+e.message}}
+function fromFile(f){if(!f)return;$('cpn').textContent='Membaca PDF…';f.arrayBuffer().then(b=>procPdf(b,f.name))}
+async function ambilCP(){const u=srcUrl();if(!u){alert('Mapel ini belum punya tautan CP terdaftar. Buka situs resmi lalu unggah PDF-nya.');window.open(HOME,'_blank');return}
+ $('cpn').textContent='Mengambil dari situs resmi…';try{const r=await fetch(u);if(!r.ok)throw 0;procPdf(await r.arrayBuffer(),u)}catch(e){$('cpn').textContent='Browser memblokir akses langsung ke situs Kemendikdasmen (kebijakan CORS). Unduh PDF dari tab yang terbuka, lalu pilih lewat "unggah PDF CP".';window.open(u,'_blank','noopener')}}
+$('tp').oninput=()=>$('tp').dataset.m=1;
+const KEG=[[/^(menganalisis|membandingkan|merefleksikan|mengevaluasi|menalar|menyimpulkan)/,'diskusi kelompok dan analisis data'],[/^(menerapkan|menghasilkan|membuat|menyusun|menciptakan|merancang|mengembangkan|memainkan|melakukan)/,'kerja kelompok dan pembuatan karya'],[/^(menyajikan|mempresentasikan|menceritakan|menyampaikan)/,'penyajian hasil kerja'],[/^(memahami|menjelaskan|mengidentifikasi|menyebutkan|mengenali|mengenal|menunjukkan|mendeskripsikan|meninjau|menemukan)/,'pengamatan media dan tanya jawab']];
+function clauses(cp){const o=[];cp.split('\n').forEach(l=>{l=l.trim();if(!l||/:$/.test(l))return;
+ const m=l.match(/^([^:]{2,60}):\s*(.+)$/);if(m&&m[1].split(' ').length<=8)l=m[2];
+ const b=l.match(/^•\s*[^—]*—\s*(.+)$/);if(b)l=b[1];
+ l=l.replace(/^•\s*/,'').replace(/^Pada akhir [Ff]ase [ABC],?\s*/,'');
+ l.split(/;|\.\s+(?=[A-Z])/).forEach(c=>{c=c.trim().replace(/^(serta|dan)\s+/i,'').replace(/^(dengan|secara)[^,]*,\s*murid\s+/i,'').replace(/^murid\s+/i,'').replace(/^mampu\s+/i,'').replace(/\.$/,'').trim();
+  if(c.length>12)o.push(c[0].toLowerCase()+c.slice(1))})});return o}
+function tpFrom(c){if(c.length>180)c=c.slice(0,180).replace(/[,\s][^,\s]*$/,'');if((c.match(/\(/g)||[]).length>(c.match(/\)/g)||[]).length)c=c.slice(0,c.lastIndexOf('(')).trim();const k=KEG.find(x=>x[0].test(c));return `Melalui ${k?k[1]:'kegiatan belajar'}, murid ${c} dengan benar.`}
+function autoTP(){const t=$('tp');if(t.dataset.m)return;const cp=$('cp').value.trim();
+ if(!cp){t.value='';$('tpn').textContent='Isi CP terlebih dahulu; TP akan terisi otomatis.';return}
+ const mat=$('mat').value.trim()||'materi ini',w=mat.toLowerCase().split(/\s+/).filter(x=>x.length>3),cl=clauses(cp);
+ let sel=cl.filter(c=>w.some(x=>c.toLowerCase().includes(x))),ok=sel.length>0;if(!ok)sel=cl.slice(0,2);sel=sel.slice(0,2);
+ t.value=[`Melalui pengamatan media dan tanya jawab, murid menyebutkan konsep pokok ${mat} dengan benar.`,...sel.map(tpFrom),`Melalui penyajian hasil kerja kelompok, murid menyajikan hasil belajar tentang ${mat} secara lisan, tertulis, atau visual dengan runtut.`].slice(0,4).join('\n');
+ $('tpn').textContent=(ok?'TP disusun otomatis dari bagian CP yang sesuai dengan materi.':'Tidak ada bagian CP yang cocok dengan materi; dipakai bagian awal CP, periksa kembali.')+' Edit bebas; TP tidak akan tertimpa lagi setelah Anda mengeditnya.'}
+function draftTP(){if($('tp').dataset.m&&!confirm('Perubahan manual pada TP akan tertimpa. Lanjutkan?'))return;$('tp').dataset.m='';autoTP()}
+$('cp').addEventListener('input',autoTP);
+const bln=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function tglID(){const d=new Date($('tgl').value||Date.now());return d.getDate()+' '+bln[d.getMonth()]+' '+d.getFullYear()}
+function ta(){const d=new Date($('tgl').value||Date.now()),y=d.getFullYear();return d.getMonth()>=6?[y+'/'+(y+1),'Ganjil']:[(y-1)+'/'+y,'Genap']}
+const li=a=>'<ul>'+a.filter(x=>x.trim()).map(x=>`<li>${esc(x).replace(/‹(.+?)›/g,'<span class="pr">($1)</span>')}</li>`).join('')+'</ul>'
+const lines=s=>$(s).value.split('\n');
+
+const WCSS='table{border-collapse:collapse;width:100%}.meta{margin-bottom:14pt}.meta td{border:0;padding:2pt 4pt;vertical-align:top}.lb{width:130pt;font-weight:bold}.co{width:12pt;font-weight:bold}.rpp{margin-bottom:14pt;font-size:10.5pt}.rpp td{border-top:1pt solid #5b84c4;border-bottom:1pt solid #5b84c4;border-left:none;border-right:none;padding:6pt 8pt;vertical-align:top}.cl{width:28%;background:#d9e2f3}.cb{width:28%;background:#d9e2f3;font-weight:bold}.cr{width:72%;background:#f2f5f9}.sb td{background:#b4c6e7;font-weight:bold}.mh{font-size:11.5pt;font-weight:bold;margin:14pt 0 6pt}.sg td{border:0;padding:1pt 4pt 1pt 0}.dpl{list-style:none;margin:0;padding:0}.ttd td{border:0;vertical-align:top}.pb{page-break-before:always}h1{text-align:center;font-size:12pt;font-weight:bold;text-transform:uppercase;margin:0 0 12pt}';
+const sty=document.head.appendChild(document.createElement('style'));sty.textContent=WCSS.replace(/(^|\})\s*([^{}]+)\{/g,(m,a,b)=>a+b.split(',').map(x=>'#paper '+x.trim()).join(',')+'{');
+function sp(total,w){const S=w.reduce((a,b)=>a+b,0);let c=0,pv=0;return w.map(x=>{c+=x;const r=Math.round(total*c/S),v=r-pv;pv=r;return v})}
+function beh(t){const m=t.match(/^Melalui .+?, murid (.+)$/);return (m?m[1]:t).replace(/\.$/,'').replace(/\s+dengan (benar|tepat|runtut|baik)$/,'')}
+function langkah(c){const o=c.off||0,T=c.tp.length?c.tp:['Murid menguasai '+c.mat],B=T.map(beh),n=T.length,mat=c.mat,t=c.t,H=x=>`<h3>${x}</h3>`,
+ med=c.dig.length?'tayangan pada '+c.dig[0]:'gambar, poster, atau benda konkret',
+ mid=n>=3?T.slice(1,n-1).map((_,i)=>i+1):(n==2?[1]:[0]),tugas=mid.map(i=>`TP ${i+1+o} (murid ${B[i]})`).join('; '),
+ prod=PR(B[mid[0]]||B[0]),grp=`Guru membagi murid menjadi ${c.kel} kelompok heterogen (±${c.gs} murid per kelompok), membagikan LKPD dan bahan kerja, serta menegaskan peran anggota (ketua, pencatat, penyaji, pengamat waktu)`,
+ pres=`Kelompok menyajikan hasil kerja secara lisan, tertulis, atau melalui media visual${n>=3?` untuk mencapai TP ${n+o} (murid ${B[n-1]})`:''}; kelompok lain memberi tanggapan singkat ‹bermakna›`;
+ const a=sp(t.aw,[2,4,4]),w=sp(t.mm,[4,3,4,3]),r=sp(t.mr,[4,3,3]),k=sp(t.pn,[3,4,2,1]);let ap;
+ if(c.mod=='Station Rotation'){const P=Math.min(3,Math.max(2,mid.length+1)),q=sp(t.ma,[1,6,3]),d=sp(q[1],Array(P).fill(1));
+  const pos=Array.from({length:P},(_,i)=>i<mid.length?`Pos ${i+1} – TP ${mid[i]+1+o}: murid ${B[mid[i]]} dengan bantuan ${med} atau kartu kerja ‹menggembirakan›`:`Pos ${i+1}: murid menyusun ringkasan atau karya gabungan tentang ${mat}`);
+  let acc=q[0];const ends=d.map(x=>{const e=[acc+1,acc+x];acc+=x;return e});
+  ap=[`${grp} (${q[0]} menit) ‹berkesadaran›`,...pos,`Rotasi pos setiap ${d.join('/')} menit; jika kelompok lebih banyak daripada pos, beberapa kelompok memakai pos yang sama:`,...Array.from({length:c.kel},(_,g)=>`Kelompok ${g+1}: `+ends.map((e,i)=>`Pos ${(g+i)%P+1} (menit ke-${e[0]}–${e[1]})`).join(' → ')),`${pres} (${q[2]} menit)`]}
+ else{const M={'Problem Based Learning':[[`Orientasi masalah: guru menyajikan masalah kontekstual tentang ${mat}; murid mengidentifikasi apa yang diketahui dan apa yang perlu dicari`,2],['Mengorganisasi: kelompok membagi tugas dan menyusun rencana penyelidikan',2],[`Penyelidikan: kelompok mengerjakan LKPD untuk mencapai ${tugas} ‹menggembirakan›`,4],['Mengembangkan hasil: kelompok menyusun solusi dalam bentuk '+prod,3]],
+  'Project Based Learning':[[`Menentukan proyek: kelompok memilih produk (poster, model, atau media sederhana) tentang ${mat}`,2],['Merencanakan: kelompok menyusun langkah kerja, pembagian tugas, dan daftar bahan',2],[`Melaksanakan: kelompok membuat produk sambil menelusuri ${tugas} ‹menggembirakan›`,5],['Guru memantau dan memberi umpan balik pada setiap kelompok',1]],
+  'Kooperatif tipe Jigsaw':[[`Kelompok asal membagi sub-topik; tiap anggota mendapat satu bagian yang terkait ${tugas}`,2],['Kelompok ahli: murid dengan sub-topik sama berkumpul, membaca bahan, dan menyiapkan penjelasan ‹menggembirakan›',4],['Kembali ke kelompok asal: setiap ahli mengajarkan bagiannya kepada anggota lain',3],['Kelompok menyusun rangkuman gabungan',2]]};
+  const st=M[c.mod]||[['Merumuskan pertanyaan dan prediksi: kelompok menuliskan apa yang ingin diselidiki dan dugaan jawabannya',2],[`Mengumpulkan data: kelompok mengamati bahan/media dan mengisi LKPD untuk mencapai ${tugas} ‹menggembirakan›`,4],['Menganalisis data dan menarik simpulan kelompok',2],[`Menyusun hasil kerja berupa ${prod} tentang ${mat}`,3]],
+  q=sp(t.ma,[1,...st.map(x=>x[1]),3]);
+  ap=[`${grp} (${q[0]} menit) ‹berkesadaran›`,...st.map((x,i)=>`${x[0]} (${q[i+1]} menit)`),`${pres} (${q[q.length-1]} menit)`]}
+return {a:[`Guru membuka pembelajaran dengan salam, memimpin doa bersama, serta memeriksa kehadiran dan kesiapan belajar murid (${a[0]} menit)`,`Apersepsi dan pemantik: guru menampilkan ${med} tentang ${mat}, lalu bertanya "Apa yang kamu ketahui tentang ${mat}?" dan "Di mana kamu pernah menemuinya dalam kehidupan sehari-hari?"; beberapa murid menjawab lisan (${a[1]} menit)`,`Guru menyampaikan tujuan pembelajaran, alur kegiatan, dan cara penilaian; asesmen awal berupa tanya jawab lisan untuk memetakan kesiapan murid terhadap TP ${1+o} (${a[2]} menit)`],
+ w:[`Murid mengamati ${med} tentang ${mat}, lalu mencatat tiga hal yang sudah diketahui dan satu pertanyaan yang ingin dijawab (${w[0]} menit)`,`Berpasangan, murid saling berbagi catatan dan melengkapi pertanyaan (think-pair-share) (${w[1]} menit)`,`Guru menjelaskan konsep kunci untuk mencapai TP ${1+o}: murid ${B[0]}. Penjelasan lewat tanya jawab, kata kunci ditulis bersama di papan tulis atau peta konsep (${w[2]} menit)`,`Pengecekan pemahaman: murid menjawab tiga pertanyaan cepat dengan kartu jawaban atau acungan jari; guru memberi penguatan pada bagian yang masih keliru (${w[3]} menit)`],
+ ap,r:[`Murid menulis refleksi: (a) apa yang saya pelajari tentang ${mat}, (b) bagian mana yang masih sulit, (c) apa yang akan saya lakukan agar lebih paham, (d) seberapa mampu saya ${B[n-1]} (belum/hampir/sudah) (${r[0]} menit)`,`Umpan balik teman sebaya dengan format "dua bintang, satu harapan" untuk hasil kerja kelompok lain (${r[1]} menit)`,`Guru memberi umpan balik umum dan menugaskan tindak lanjut: murid mencari satu contoh ${mat} di rumah atau lingkungan sekitar dan menceritakannya kepada keluarga (${r[2]} menit)`],
+ k:[`Guru dan murid menyimpulkan bersama ketercapaian TP ${1+o}${n>1?'–'+(n+o):''} (${k[0]} menit)`,`Asesmen akhir: kuis singkat 5 soal tentang ${mat}, ${c.dig.length?'ditayangkan melalui '+c.dig[0]:'dibacakan guru atau ditulis di papan tulis'} (${k[1]} menit)`,`Apresiasi untuk kelompok dan murid yang aktif, bekerja sama, dan berani berpendapat (${k[2]} menit)`,`Doa penutup dan salam (${k[3]} menit)`]}}
+function PR(b){b=(b||'').toLowerCase();return /^(menganalisis|membandingkan|menalar|mengevaluasi)/.test(b)?'tabel atau bagan hasil analisis':/^(menghasilkan|membuat|menyusun|merancang|menciptakan|mengembangkan)/.test(b)?'produk atau karya hasil rancangan kelompok':/^(menyajikan|mempresentasikan|menceritakan|menyampaikan)/.test(b)?'bahan presentasi berupa poster atau slide':'peta konsep atau kartu penjelasan'}
+const LD=[['Bahasa Indonesia',m=>`menyampaikan hasil pengamatan dan diskusi tentang ${m} secara lisan dan tulisan`],['Matematika',m=>`mengurutkan, membandingkan, dan menyajikan data atau angka yang berkaitan dengan ${m}`],['Seni Rupa',m=>`membuat poster, gambar, atau infografis tentang ${m}`],['Pendidikan Pancasila',m=>`menunjukkan sikap gotong royong dan menghargai pendapat saat belajar ${m}`],['IPAS',m=>`mengaitkan ${m} dengan fenomena alam dan sosial di sekitar murid`]];
+function autoMisc(){const f=FS[$('kls').value],kls=RM[$('kls').value],mat=$('mat').value.trim()||'materi ini',b0=lines('tp').filter(x=>x.trim()).map(beh)[0],FD={A:'masih berpikir konkret dan belajar paling baik melalui benda nyata, gambar, dan permainan',B:'mulai mampu berpikir logis tentang hal-hal konkret dan senang bekerja dalam kelompok kecil',C:'sudah mampu berpikir abstrak-logis sederhana sehingga dapat menganalisis hubungan antar konsep'};
+ if(!$('kar').dataset.m)$('kar').value=`Murid kelas ${kls} (Fase ${f}) ${FD[f]}. Untuk materi ${mat}, sebagian murid sudah memiliki pengalaman awal dari kehidupan sehari-hari${b0?`, dan perlu dibimbing agar mampu ${b0}`:''}. Murid yang membutuhkan dukungan didampingi guru dan teman sebaya, sedangkan murid yang cepat diberi pertanyaan pengayaan.`;
+ if(!$('lin').dataset.m){const cur=$('mp').value;$('lin').value=LD.filter(x=>!cur.startsWith(x[0])).slice(0,3).map(x=>`${x[0]}: ${x[1](mat)}.`).join('\n')}}
+let rt;function refresh(){clearTimeout(rt);rt=setTimeout(()=>{if($('paper').dataset.e){$('wr').textContent='Pratinjau sudah diedit manual, sehingga perubahan formulir tidak diterapkan. Klik "Susun Modul" untuk menimpa.';return}gen(false)},300)}
+const AS=document.querySelector('aside');AS.addEventListener('input',refresh);AS.addEventListener('change',refresh);
+['kar','lin'].forEach(id=>$(id).addEventListener('input',()=>$(id).dataset.m=1));['kls','mp'].forEach(id=>$(id).addEventListener('change',()=>['kar','lin'].forEach(x=>$(x).dataset.m='')));
+function gen(ask){const p=$('paper');if(ask&&p.dataset.e&&!confirm('Perubahan manual di pratinjau akan tertimpa. Lanjutkan?'))return;
+ autoMisc();const P=Math.max(1,+$('prt').value),jp=+$('jp').value,mn=+$('mnt').value,per=jp*mn,aw=Math.round(per*.15),pn=Math.round(per*.15),inti=per-aw-pn,mm=Math.round(inti*.35),ma=Math.round(inti*.4),mr=inti-mm-ma;
+ $('wr').textContent=(aw+mm+ma+mr+pn==per)?'':`Peringatan: jumlah menit per pertemuan ≠ ${per}.`;
+ const dims=[...document.querySelectorAll('.dc:checked')].map(x=>x.value),kd=[...document.querySelectorAll('.kc:checked')].map(x=>x.value),mat=$('mat').value.trim()||'materi ini';
+ let mod=$('mod').value;if(mod=='Otomatis')mod='Inkuiri/Discovery';
+ const dig=kd.filter(k=>!/terbatas|tidak diizinkan|stabil/.test(k)),kel=Math.max(1,Math.round(+$('jm').value/5)),gs=Math.ceil(+$('jm').value/kel);
+ const sem=$('sem').value,sno=sem=='Ganjil'?1:2,ki=+$('kls').value,kls=RM[ki],fase=FS[ki],tp=lines('tp').filter(x=>x.trim()),n=tp.length,B=tp.map(beh);
+ const E=x=>esc(x).replace(/\n/g,'<br>'),R=(l,r,b)=>`<tr><td class="${b?'cb':'cl'}">${l}</td><td class="cr">${r}</td></tr>`,BN=t=>`<tr class="sb"><td colspan="2">${t}</td></tr>`,ul=a=>li(a.map(x=>x.replace(/\s*‹.*?›/g,'')));
+ const M=(l,v)=>`<tr><td class="lb">${l}</td><td class="co">:</td><td>${E(v)}</td></tr>`;
+ const meta=`<h1>${$('jd').value}</h1><table class="meta">${M('Sekolah',$('sek').value)}${M('Guru',$('guru').value)}${M('Pelajaran',$('mp').value)}${M('Kelas/Semester',`${kls} / ${sno} (${sem})`)}${M('Fase',fase)}${M('Alokasi Waktu',`${P*jp} JP (${P} kali pertemuan)`)}${M('Semester',`${sno} (${sem})`)}</table>`;
+ const dpl=`<ul class="dpl">${DIM.map((d,i)=>`<li>${dims.includes(d)?'☑':'☐'} DPL ${i+1} – ${d}</li>`).join('')}</ul>`;
+ const t1=`<table class="rpp">${R('Kelas',`${kls} (${['Satu','Dua','Tiga','Empat','Lima','Enam'][ki]}) / Fase ${fase}`)}${R('Materi','<b>'+E(mat)+'</b>')}${R('Pertemuan',`${P} Pertemuan (${P*jp} x ${mn} menit)`)}${BN('Identifikasi')}${R('Dimensi Profil Lulusan',dpl)}${R('Lintas Disiplin Ilmu',ul(lines('lin')))}</table>`;
+ const MET={'Problem Based Learning':'analisis masalah kontekstual, diskusi kelompok, penyelidikan, dan refleksi','Project Based Learning':'perancangan proyek, kerja kelompok, pembuatan produk, presentasi, dan refleksi','Station Rotation':'rotasi pos kegiatan, kerja kelompok, penyajian hasil, dan refleksi','Kooperatif tipe Jigsaw':'kelompok asal dan kelompok ahli, tutor sebaya, diskusi, dan refleksi'},
+ met=MET[mod]||'pengamatan, tanya jawab, diskusi kelompok, penyajian hasil, dan refleksi';
+ let cpTxt=E($('cp').value)||'[isi CP]';if($('cpt').checked&&$('cp').value.trim()){const w=mat.toLowerCase().split(/\s+/).filter(x=>x.length>3),sel=clauses($('cp').value).filter(c=>w.some(x=>c.toLowerCase().includes(x)));if(sel.length)cpTxt=E('Peserta didik mampu '+sel.join('; ')+'.')}
+ const sg=`<table class="sg"><tr><td style="width:85px;font-weight:bold">Model</td><td style="width:12px">:</td><td>${E(mod)}</td></tr><tr><td style="font-weight:bold">Metode</td><td>:</td><td>${E(met+' pada materi '+mat)}</td></tr><tr><td style="font-weight:bold">Strategi</td><td>:</td><td>Deep Learning pada materi ${E(mat)} (Berkesadaran, Bermakna, Menggembirakan)</td></tr></table>`;
+ const t2=`<table class="rpp">${BN('Desain Pembelajaran')}${R('Capaian Pembelajaran (CP)',cpTxt)}${R('Alur Tujuan Pembelajaran (ATP)',tp.map((t,i)=>`<div>${i+1}. ${esc(t)}</div>`).join(''))}${R('Tujuan Pembelajaran',E(n?`Melalui kegiatan ${mod} tentang ${mat}, murid mampu ${B.join('; ')}.`:'[isi TP]'))}${R('Praktik Pedagogis',sg)}${R('Kemitraan Pembelajaran',E(`Orang tua murid (berbagi pengalaman dan membantu menyiapkan bahan sederhana terkait ${mat}) serta narasumber sekitar sekolah bila ada yang relevan dengan ${mat}.`))}${R('Lingkungan Pembelajaran',E(`Ruang kelas ditata berkelompok dengan sudut belajar ${mat} (gambar, kartu, dan bahan kerja); suasana aman dan saling menghargai pendapat; lingkungan sekitar sekolah dimanfaatkan sebagai sumber contoh ${mat}.`))}${R('Pemanfaatan Digital',E(dig.length?`Penayangan gambar, video singkat, atau peta konsep tentang ${mat} melalui ${dig.join(', ')}, serta kuis singkat di akhir pembelajaran.`:`Tanpa perangkat digital; memakai gambar, benda konkret, dan kartu bergambar tentang ${mat}.`))}</table>`;
+ let mt='';for(let j=1;j<=P;j++){const lo=n?Math.floor((j-1)*n/P):0,hi=Math.max(lo+1,Math.floor(j*n/P)),sl=tp.slice(lo,hi),L=langkah({tp:sl,off:lo,mat,mod,kel,gs,dig,t:{aw,mm,ma,mr,pn}}),bs=sl.map(beh);
+  mt+=`<div class="mh">Pertemuan ${j}</div><table class="rpp">${R('Keadaan Murid',E($('kar').value))}${R('Tujuan Pembelajaran',E('Murid mampu '+(bs.length?bs.join('; '):mat)+'.'))}${R('Pengalaman Belajar','<b>Pendekatan Pembelajaran Mendalam (Deep Learning):</b> Memahami, Mengaplikasi, dan Merefleksi melalui prinsip <i>Berkesadaran (Mindful), Bermakna (Meaningful), dan Menggembirakan (Joyful)</i>.')}`
+  +($('pp').checked?R(`Pendahuluan (${aw} menit)`,ul(L.a),1):'')+R(`Memahami (${mm} menit)<br><br>Berkesadaran dan Bermakna`,ul(L.w),1)+R(`Mengaplikasi (${ma} menit)<br><br>Berkesadaran, Bermakna, dan Menggembirakan`,ul(L.ap),1)+R(`Merefleksi (${mr} menit)<br><br>Berkesadaran dan Bermakna`,ul(L.r),1)
+  +($('pp').checked?R(`Penutup (${pn} menit)`,ul(L.k),1):'')+R('Asesmen Formatif',E(`Observasi keterlibatan, penilaian hasil kerja kelompok (LKPD/poster/produk), dan umpan balik terkait: ${bs.length?bs.join('; '):mat}.`),1)
+  +(j==P?R('Asesmen Sumatif',E(`Kuis/tes tertulis tentang ${mat} yang mencakup ${n||1} tujuan pembelajaran serta penilaian presentasi atau produk kelompok.`),1):'')+'</table>'}
+ const ttd=`<table class="ttd" style="margin-top:32px;page-break-inside:avoid"><tr><td style="width:50%;padding-left:15px"><div>Mengetahui,</div><div>Kepala Sekolah,</div><div style="height:68px"></div><div><b><u>${esc($('kep').value)}</u></b></div><div>${esc($('nipk').value)}</div></td><td style="padding-left:45px"><div>${esc($('tmp').value)}, ${tglID()}</div><div>${esc($('jab').value)},</div><div style="height:68px"></div><div><b><u>${esc($('guru').value)}</u></b></div><div>${esc($('nip').value)}</div></td></tr></table>`;
+ let lamp='';if($('lmp').checked){const bd='style="border:1px solid #000;padding:3px"';let ob='';for(let i=1;i<=+$('jm').value;i++)ob+=`<tr><td ${bd}>${i}</td><td ${bd}>&nbsp;</td>${dims.map(()=>`<td ${bd}>&nbsp;</td>`).join('')}<td ${bd}>&nbsp;</td><td ${bd}>&nbsp;</td></tr>`;
+  lamp=`<div class="pb"></div><p style="text-align:center;font-weight:bold">LAMPIRAN 1<br>RUBRIK PENILAIAN SIKAP</p><table><tr><th ${bd}>Indikator</th><th ${bd}>1</th><th ${bd}>2</th><th ${bd}>3</th><th ${bd}>4</th></tr>${dims.map(d=>`<tr><td ${bd}>${esc(d)}: ${esc(IND[d])}</td><td ${bd}>Belum tampak</td><td ${bd}>Mulai tampak</td><td ${bd}>Berkembang</td><td ${bd}>Sangat baik</td></tr>`).join('')}</table><br><p style="text-align:center;font-weight:bold">LEMBAR OBSERVASI SIKAP MURID</p><table><tr><th ${bd}>No</th><th ${bd}>Nama (isi manual)</th>${dims.map(d=>`<th ${bd}>${esc(d.split(' ')[0])}</th>`).join('')}<th ${bd}>Nilai</th><th ${bd}>Predikat</th></tr>${ob}</table>`}
+ p.innerHTML=meta+t1+t2+mt+ttd+lamp;p.dataset.e='';setPaper()}
+function setPaper(){const S={F4:['215.9mm','330.2mm','8.5in 14in'],A4:['210mm','297mm','210mm 297mm'],Letter:['215.9mm','279.4mm','8.5in 11in']}[$('kts').value];
+ $('paper').style.width=S[0];$('paper').style.minHeight=S[1];$('paper').style.padding='20mm';
+ let st=$('pg')||document.head.appendChild(Object.assign(document.createElement('style'),{id:'pg'}));st.textContent=`@page{size:${S[2]};margin:20mm}`}
+$('kts').onchange=setPaper;$('paper').oninput=()=>$('paper').dataset.e=1;
+function fname(){return ($('guru').value.split(',')[0]+'_Modul_Ajar_'+$('mp').value+'_'+$('mat').value).replace(/\s+/g,'_')}
+function doc(){const S={F4:'8.5in 14in',A4:'210mm 297mm',Letter:'8.5in 11in'}[$('kts').value];
+ const h=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page S{size:${S};margin:2cm}div.S{page:S}body{font-family:"Times New Roman";font-size:11pt;line-height:1.35}${WCSS}</style></head><body><div class="S">${$('paper').innerHTML}</div></body></html>`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',h],{type:'application/msword'}));a.download=fname()+'.doc';a.click()}
+function pdf(){alert('Pada dialog cetak, pilih "Simpan sebagai PDF" dan matikan Header/Footer.');print()}
+const P=['sek','desa','kec','guru','jab','nip','kep','nipk','tmp'];
+function saveP(){localStorage.setItem('profilGuru',JSON.stringify(P.map(i=>$(i).value)));alert('Profil disimpan di perangkat ini.')}
+function loadP(){try{JSON.parse(localStorage.getItem('profilGuru')).forEach((v,i)=>$(P[i]).value=v)}catch(e){alert('Belum ada profil tersimpan.')}}
+$('tgl').valueAsDate=new Date();$('sem').value=ta()[1];$('tgl').onchange=()=>$('sem').value=ta()[1];fillMapel();loadCP();setPaper();gen(false);
+</script></body></html>
