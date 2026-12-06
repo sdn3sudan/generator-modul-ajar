@@ -609,7 +609,6 @@
         lampiran: { rubrikAwal: true, rubrikSikap: true, soalEvaluasi: true }
       };
 
-      // Muat profil tersimpan jika ada
       try {
         const savedProf = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
         if (savedProf) Object.assign(base, savedProf);
@@ -851,24 +850,28 @@
     }
 
     function simpanProfil() {
-      const profil = {
-        namaSekolah: state.namaSekolah,
-        npsn: state.npsn,
-        desa: state.desa,
-        kecamatan: state.kecamatan,
-        kabupaten: state.kabupaten,
-        namaGuru: state.namaGuru,
-        jabatan: state.jabatan,
-        labelNip: state.labelNip,
-        nipGuru: state.nipGuru,
-        namaKepsek: state.namaKepsek,
-        nipKepsek: state.nipKepsek,
-        tempatTtd: state.tempatTtd,
-        kertas: state.kertas,
-        kondisiSekolah: state.kondisiSekolah
-      };
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(profil));
-      tampilkanToast('Profil sekolah, guru, dan kepala sekolah berhasil disimpan!');
+      try {
+        const profil = {
+          namaSekolah: state.namaSekolah,
+          npsn: state.npsn,
+          desa: state.desa,
+          kecamatan: state.kecamatan,
+          kabupaten: state.kabupaten,
+          namaGuru: state.namaGuru,
+          jabatan: state.jabatan,
+          labelNip: state.labelNip,
+          nipGuru: state.nipGuru,
+          namaKepsek: state.namaKepsek,
+          nipKepsek: state.nipKepsek,
+          tempatTtd: state.tempatTtd,
+          kertas: state.kertas,
+          kondisiSekolah: state.kondisiSekolah
+        };
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(profil));
+        tampilkanToast('Profil sekolah, guru, dan kepala sekolah berhasil disimpan!');
+      } catch (e) {
+        tampilkanToast('Profil diterapkan untuk sesi ini.', 'peringatan');
+      }
     }
 
     function duplikatModul() {
@@ -886,7 +889,9 @@
         'Reset ke Contoh Awal?',
         'Seluruh isian modul saat ini akan dikembalikan ke contoh awal (IPAS Kelas VI - Tata Surya). Profil sekolah Anda yang tersimpan tetap aman.',
         () => {
-          localStorage.removeItem(STORAGE_KEY);
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (e) {}
           state = buatStateDefault();
           buatTpDariCpDanMateri();
           selaraskanIsiModulDariCpDanTp(false);
@@ -956,7 +961,7 @@
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       tampilkanToast('File Word (.doc) berhasil diunduh!');
     }
 
@@ -1152,7 +1157,6 @@
     function renderStepContent() {
       const box = document.getElementById('step-content');
       const kelasInfo = getKelasInfo(state.kelasAngka);
-      const mapelInfo = getMapelInfo(state.mapelKode);
 
       if (state.currentStep === 1) {
         box.innerHTML = `
@@ -1583,6 +1587,15 @@
       return `${parseInt(parts[2], 10)} ${bulan[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
     }
 
+    function hitungUkuranFontNamaTtd(nama) {
+      const len = (nama || '').trim().length;
+      if (len <= 26) return '11.5pt';
+      if (len <= 31) return '10.5pt';
+      if (len <= 36) return '9.5pt';
+      if (len <= 42) return '8.5pt';
+      return '8pt';
+    }
+
     function renderDocumentPreview() {
       const area = document.getElementById('printable-area');
       if (!area) return;
@@ -1831,8 +1844,8 @@
 
         <table style="width:100%; border-collapse:collapse; margin-top:20px; font-size:11.5pt; page-break-inside:avoid;">
           <tr>
-            <td style="width:55%;"></td>
-            <td style="width:45%;">${escapeHtml(state.tempatTtd)}, ${formatTanggalIndo(state.tanggal)}</td>
+            <td style="width:52%;"></td>
+            <td style="width:48%;">${escapeHtml(state.tempatTtd)}, ${formatTanggalIndo(state.tanggal)}</td>
           </tr>
           <tr>
             <td>Mengetahui,<br/>Kepala Sekolah</td>
@@ -1843,8 +1856,8 @@
             <td style="height:60px;"></td>
           </tr>
           <tr>
-            <td><strong><u>${escapeHtml(state.namaKepsek.toUpperCase())}</u></strong><br/>NIP. ${escapeHtml(state.nipKepsek)}</td>
-            <td><strong><u>${escapeHtml(state.namaGuru.toUpperCase())}</u></strong><br/>${escapeHtml(state.labelNip)}. ${escapeHtml(state.nipGuru)}</td>
+            <td style="padding-right:8px;"><strong style="font-size:${hitungUkuranFontNamaTtd(state.namaKepsek)}; white-space:nowrap;"><u>${escapeHtml(state.namaKepsek.toUpperCase())}</u></strong><br/>NIP. ${escapeHtml(state.nipKepsek)}</td>
+            <td><strong style="font-size:${hitungUkuranFontNamaTtd(state.namaGuru)}; white-space:nowrap;"><u>${escapeHtml(state.namaGuru.toUpperCase())}</u></strong><br/>${escapeHtml(state.labelNip)}. ${escapeHtml(state.nipGuru)}</td>
           </tr>
         </table>
 
